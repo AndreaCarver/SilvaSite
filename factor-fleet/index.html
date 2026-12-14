@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Factor Fleet</title>
+<meta name="description" content="A multiplication battleship game.">
+<link rel="icon" type="image/x-icon" href="../Favicon.ico">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee&family=Black+Ops+One&family=Atkinson+Hyperlegible+Next:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game for students, radar-screen black, phosphor green and grey
+   IDEA a naval command table at night: enemy waters to target, your fleet to defend
+   PICTURE the enemy 12x12 sea, live waves, missiles arcing in from your fleet
+   COLOUR deep navy ground, ocean blues, foam white, flare orange hits, signal gold
+   TYPE Atkinson Hyperlegible Next 800 display + ABeeZee for numbers and text
+   LAYOUT laptop: big enemy board left, your fleet + ship status right; phone: stacked, question as bottom sheet */
+:root{color-scheme:dark;--bg:#050806;--panel:rgba(6,16,9,.88);--ink:#e2f5e8;--dim:#93ab9a;--sea1:#0c2a16;--sea2:#030d06;--line:rgba(255,255,255,.16);--hit:#ff5a2e;--gold:#39ff88;--hull1:#d4dde5;--hull2:#7b8894}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 ABeeZee,Verdana,serif;overflow-x:clip}
+h1,h2,.btn,.big{font-family:"Atkinson Hyperlegible Next",Verdana,serif}
+.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+body{background:#000000}
+header{position:relative;background:linear-gradient(rgba(0,6,2,.9),rgba(0,6,2,.6));border-bottom:2px solid rgba(57,255,136,.35);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:14px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:14px}
+.hudbtn{font:400 16px "Black Ops One",Verdana,serif;letter-spacing:.04em;padding:10px 14px}
+h1{font:400 clamp(28px,4vw,40px)/1.05 "Black Ops One","Atkinson Hyperlegible Next",Verdana,serif;letter-spacing:.02em;margin:0}
+#game{position:relative;z-index:1}
+#ocean{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 42%,#0b2414 0%,#050d07 45%,#000 85%)}
+.radar,.sweep{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%}
+.radar{background:repeating-radial-gradient(circle,transparent 0 11vmax,rgba(57,255,136,.13) 11vmax calc(11vmax + 1.5px)),linear-gradient(transparent calc(50% - 1px),rgba(57,255,136,.12) 0 calc(50% + 1px),transparent 0),linear-gradient(90deg,transparent calc(50% - 1px),rgba(57,255,136,.12) 0 calc(50% + 1px),transparent 0)}
+.sweep{background:conic-gradient(rgba(57,255,136,0) 0deg 290deg,rgba(57,255,136,.16) 350deg,rgba(57,255,136,.42) 360deg);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.bsweep{position:absolute;inset:-21%;background:conic-gradient(rgba(57,255,136,0) 0deg 290deg,rgba(57,255,136,.14) 352deg,rgba(57,255,136,.38) 360deg);animation:spin 5s linear infinite;pointer-events:none;z-index:0}
+.bub{position:absolute;bottom:-20px;border-radius:50%;border:1.5px solid rgba(150,255,190,.55);background:rgba(150,255,190,.12);animation:bub linear infinite}
+@keyframes bub{to{transform:translate(var(--x),-115vh)}}
+.swim{position:absolute;left:0;animation:swim linear infinite}
+.swim.l{animation-name:swimL}
+.swim.l .flip{transform:scaleX(-1)}
+.swim svg{display:block;width:100%;height:auto;animation:bob2 4s ease-in-out infinite}
+@keyframes swim{from{transform:translateX(-40vw)}to{transform:translateX(110vw)}}
+@keyframes swimL{from{transform:translateX(110vw)}to{transform:translateX(-40vw)}}
+@keyframes bob2{50%{transform:translateY(10px)}}
+.jelly{position:absolute;top:0;animation:jelly linear infinite}
+.jelly svg{display:block;width:100%;height:auto;animation:pulse 2.4s ease-in-out infinite;transform-origin:50% 30%}
+@keyframes jelly{from{transform:translateY(110vh)}to{transform:translateY(-30vh)}}
+@keyframes pulse{50%{transform:scale(1.08,.88)}}
+.bed{position:absolute;left:0;right:0;bottom:0;height:90px}
+.bed svg{width:100%;height:100%;display:block}
+.kelp{position:absolute;bottom:30px;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate}
+.kelp svg{display:block}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+body.ingame #ocean .swim,body.ingame #ocean .jelly{opacity:.4}
+body.ingame #ocean .sweep,body.ingame #ocean .radar{display:none}
+#home{position:relative;z-index:1;min-height:100svh;display:grid;place-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 40px) max(5vw,16px) 150px}
+.homeIn{position:relative;width:min(760px,100%);display:grid;justify-items:center;gap:14px}
+.sonar{position:absolute;left:50%;top:130px;width:0;height:0}
+.sonar i{position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;border:2px solid rgba(57,255,136,.5);animation:ping 4.5s ease-out infinite;opacity:0}
+.sonar i:nth-child(2){animation-delay:1.5s}.sonar i:nth-child(3){animation-delay:3s}
+@keyframes ping{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+.tag{font:400 clamp(15px,2.4vw,20px) "Black Ops One",Verdana,serif;color:var(--gold);letter-spacing:.16em;margin:0;position:relative}
+.logo{position:relative;font:400 clamp(64px,15vw,156px)/.92 "Black Ops One",Verdana,serif;letter-spacing:.02em;color:#fff;text-shadow:0 6px 0 #000000,0 0 50px rgba(57,255,136,.4)}
+.logo b{color:var(--gold);display:block;font-weight:400}
+.brief{font-size:clamp(17px,2.4vw,21px);color:#c9e6d2;margin:4px 0 14px;position:relative;max-width:30em;text-shadow:0 2px 6px #000000}
+.huge{font:400 clamp(22px,3.4vw,30px) "Black Ops One",Verdana,serif;letter-spacing:.06em;padding:18px 46px;border-radius:16px;box-shadow:0 0 0 4px rgba(57,255,136,.25),0 8px 0 #157a3d;animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 12px rgba(57,255,136,.1),0 8px 0 #157a3d}}
+.homeBtns{display:grid;gap:14px;justify-items:center;position:relative;width:100%}
+.homeBtns .ghost{background:rgba(4,12,7,.7)}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;width:100%}
+.mission{background:rgba(4,12,7,.85);border:2px solid #2e4a37;border-radius:20px;padding:18px;color:var(--ink);cursor:pointer;display:grid;justify-items:center;gap:6px;font:16px ABeeZee,Verdana,serif;transition:transform .15s,border-color .15s}
+.mission:hover,.mission:focus-visible{border-color:var(--gold);transform:translateY(-4px)}
+.mission svg{width:170px;height:80px}
+.mission strong{font:400 26px "Black Ops One",Verdana,serif;color:var(--gold);font-weight:400}
+.mission span{color:var(--dim)}
+.panelH{font:400 30px "Black Ops One",Verdana,serif;margin:0;text-shadow:0 3px 0 #000000}
+.howlist{background:rgba(4,12,7,.85);border:2px solid #2e4a37;border-radius:20px;padding:18px 22px 18px 44px;text-align:left;margin:0;display:grid;gap:8px;font-size:17px;width:100%}
+.howlist b{color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.sweep,.bsweep,.bub,.swim,.swim svg,.jelly svg,.kelp,.sonar i,.huge{animation:none}.bub{display:none}}
+.stamp{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;pointer-events:none;text-align:center}
+.stamp b{font:400 clamp(64px,17vw,170px)/1 "Black Ops One",Verdana,serif;letter-spacing:.03em;color:var(--sc);-webkit-text-stroke:3px #050806;paint-order:stroke fill;text-shadow:0 6px 0 #050806,0 0 40px var(--sg);animation:stampIn 1.5s cubic-bezier(.2,1.6,.4,1) forwards}
+.stamp i{font:400 clamp(20px,4vw,30px)/1.2 "Black Ops One",Verdana,serif;font-style:normal;color:#fff;background:rgba(4,12,7,.85);border:2px solid var(--sc);border-radius:10px;padding:6px 16px;margin-top:10px;animation:stampIn 1.5s .05s cubic-bezier(.2,1.6,.4,1) both}
+.stamp.hit{--sc:#ff6a3d;--sg:rgba(255,106,61,.8)}.stamp.sunk{--sc:#39ff88;--sg:rgba(57,255,136,.8)}.stamp.miss{--sc:#c9d4cc;--sg:rgba(200,215,205,.6)}.stamp.misfire{--sc:#ff4d6d;--sg:rgba(255,77,109,.7)}
+@keyframes stampIn{0%{transform:scale(2.4) rotate(-8deg);opacity:0}18%{transform:scale(1) rotate(-4deg);opacity:1}78%{transform:scale(1.04) rotate(-4deg);opacity:1}100%{transform:scale(.9) rotate(-4deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.stamp b,.stamp i{animation:fadeStamp 1.5s forwards}}
+@keyframes fadeStamp{0%,80%{opacity:1}100%{opacity:0}}
+h1 b{color:var(--gold);font-weight:400}
+.sub{margin:6px 0 0;color:var(--dim)}
+.right{display:grid;gap:10px;justify-items:end}
+.mode{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.mode button{font:800 15px "Atkinson Hyperlegible Next",Verdana,serif;color:var(--dim);background:transparent;border:0;border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--gold);color:#02140a}
+.score{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:6px 12px;text-align:center}
+.pill strong{display:block;font-size:22px;font-family:"Atkinson Hyperlegible Next",Verdana,serif;line-height:1.2}
+.pill span{font-size:13px;color:var(--dim)}
+.swell{position:absolute;left:0;right:0;bottom:0;height:30px;overflow:hidden}
+.swell i{position:absolute;inset:0 -200px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='30'%3E%3Cpath d='M0 15 Q50 2 100 15 T200 15 V30 H0Z' fill='%2304182c'/%3E%3C/svg%3E") repeat-x bottom/200px 30px;animation:drift 7s linear infinite}
+.swell i+i{opacity:.5;bottom:6px;animation-duration:11s;animation-direction:reverse}
+@keyframes drift{to{transform:translateX(-200px)}}
+.msg{margin:14px 0 10px;min-height:52px;display:flex;align-items:center;gap:12px;font-size:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.msg::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(57,255,136,.2)}
+.msg.foe::before{background:var(--hit);box-shadow:0 0 0 4px rgba(255,90,46,.25)}
+.msg .code{margin-left:auto;display:flex;gap:4px;flex:none}
+.msg .code svg{width:34px;height:34px;background:#050806;border-radius:8px;padding:3px}
+.arena{display:grid;gap:22px;padding-bottom:40px}
+@media(min-width:980px){.arena{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}}
+h2{font-size:22px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 small{font:14px ABeeZee,Verdana,serif;color:var(--dim)}
+.board{display:grid;grid-template-columns:clamp(20px,4.5%,30px) 1fr;grid-template-rows:clamp(20px,4.5%,30px) auto;width:100%;max-width:640px}
+#meBoard{max-width:470px}
+.corner{display:grid;place-items:center;color:var(--gold);font-size:15px}
+.cols,.rows{display:grid;color:var(--dim);font-size:13px}
+.cols{grid-template-columns:repeat(var(--n,12),1fr)}
+.rows{grid-template-rows:repeat(var(--n,12),1fr)}
+.cols span,.rows span{display:grid;place-items:center;transition:color .15s}
+.cols span.on,.rows span.on{color:var(--gold);font-weight:bold;transform:scale(1.2)}
+.sea{position:relative;display:grid;grid-template-columns:repeat(var(--n,12),1fr);grid-template-rows:repeat(var(--n,12),1fr);aspect-ratio:1;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 30% 10%,var(--sea1),var(--sea2));border:2px solid #25503a}
+.sea::before,.sea::after{content:"";position:absolute;top:0;bottom:0;left:0;right:-120px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='34'%3E%3Cpath d='M0 17 Q30 7 60 17 T120 17' fill='none' stroke='%2339ff88' stroke-width='1.4' opacity='.5'/%3E%3C/svg%3E") repeat;background-size:120px 34px;opacity:.3;animation:drift2 6s linear infinite}
+.sea::after{right:-90px;background-size:90px 46px;background-position:0 20px;opacity:.18;animation:drift3 9s linear infinite reverse}
+@keyframes drift2{0%{transform:translate(0,0)}50%{transform:translate(-60px,3px)}100%{transform:translate(-120px,0)}}
+@keyframes drift3{0%{transform:translate(0,0)}50%{transform:translate(-45px,-4px)}100%{transform:translate(-90px,0)}}
+.ships{position:absolute;inset:0;z-index:1;pointer-events:none}
+.shipv{position:absolute;transform-origin:0 0}
+.shipv svg{display:block;width:100%;height:100%;overflow:visible;animation:bob 3s ease-in-out infinite}
+.shipv.sunk{--hull1:#5c3b33;--hull2:#2a1b18}
+.shipv.sunk svg{animation:none;transform:rotate(3deg) translateY(8%);opacity:.85}
+.cell{position:relative;z-index:2;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:#fff;padding:0;font:clamp(11px,1.5vw,15px)/1 ABeeZee,Verdana,serif;display:grid;place-items:center}
+#foeBoard .cell{cursor:crosshair}
+#foeBoard .cell:hover:not(.hit):not(.miss),.cell.aim{background:rgba(57,255,136,.22);box-shadow:inset 0 0 0 2px var(--gold)}
+.cell:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.hull{position:absolute;background:linear-gradient(var(--hull1),var(--hull2));animation:bob 3s ease-in-out infinite}
+.hull.h{top:24%;bottom:24%;left:-1px;right:-1px}
+.hull.v{left:24%;right:24%;top:-1px;bottom:-1px;background:linear-gradient(90deg,var(--hull1),var(--hull2))}
+.hull.h.a{left:10%;border-radius:60% 0 0 60%}.hull.h.z{right:10%;border-radius:0 30% 30% 0}
+.hull.v.a{top:10%;border-radius:60% 60% 0 0}.hull.v.z{bottom:10%;border-radius:0 0 30% 30%}
+.hull::after{content:"";position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(20,30,40,.45)}
+.hull.sunk{background:linear-gradient(#5c3b33,#2a1b18);animation:none;opacity:.9}
+@keyframes bob{50%{transform:translateY(1.5px)}}
+.cell .n{position:relative;z-index:3;text-shadow:0 1px 2px #000,0 0 4px #000}
+.cell.miss .n{opacity:.75}
+.cell.miss::before{content:"";position:absolute;width:44%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.55);z-index:2}
+.flame{position:absolute;z-index:2;left:8%;right:8%;top:-22%;bottom:6%;pointer-events:none}
+.flame svg{display:block;width:100%;height:100%;overflow:visible}
+.flame g{transform-origin:50% 100%;transform-box:fill-box;animation:lick .45s ease-in-out infinite alternate}
+.flame .f2{animation-duration:.34s;animation-delay:-.2s}
+.flame .f3{animation-duration:.26s;animation-delay:-.1s}
+@keyframes lick{0%{transform:scale(.92,.86) skewX(-5deg)}100%{transform:scale(1.04,1.1) skewX(5deg)}}
+.cell.hit::after{content:"";position:absolute;z-index:2;width:40%;aspect-ratio:1;border-radius:50%;background:rgba(60,60,70,.55);top:0;animation:smoke 1.8s linear infinite}
+@keyframes flick{from{transform:scale(.9,.85)}to{transform:scale(1.05,1.1)}}
+@keyframes smoke{from{transform:translateY(10%) scale(.6);opacity:.8}to{transform:translateY(-120%) scale(1.4);opacity:0}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.side{display:grid;gap:18px}
+.fleet{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card h3{margin:0 0 6px;font:800 16px "Atkinson Hyperlegible Next",Verdana,serif}
+.ship{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-size:15px}
+.ship.sunk{color:#6f7d73;text-decoration:line-through}
+.pips{display:flex;gap:3px;flex:none}
+.pips i{width:12px;height:12px;border-radius:3px;background:#4a554d}
+.pips i.x{background:var(--hit)}
+.swatches{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.swatches span{color:var(--dim);font-size:15px;margin-right:6px}
+.sw{width:44px;height:44px;border:0;background:transparent;padding:6px;cursor:pointer;border-radius:50%}
+.sw i{display:block;width:100%;height:100%;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+.sw[aria-pressed=true] i{border:3px solid #fff;box-shadow:0 0 0 3px var(--gold)}
+.btn{font-size:17px;font-weight:800;border:0;border-radius:12px;padding:12px 18px;min-height:46px;background:var(--gold);color:#02140a;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.full{width:100%;margin-top:10px}
+.opts{display:grid;gap:10px;justify-items:center;margin-bottom:4px}
+.optrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.optrow>span{font:400 15px "Black Ops One",Verdana,serif;letter-spacing:.06em;color:var(--dim);min-width:6.5em;text-align:right}
+.speak{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;font-size:15px;margin:-4px 0 10px}
+.speak svg{width:20px;height:20px}
+.sonarBtn{cursor:pointer;font:inherit;color:inherit}
+.sonarBtn:disabled{cursor:default;opacity:.6}
+.sonarBtn[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(57,255,136,.35)}
+.sonarBtn.ready strong{color:var(--gold)}
+.pips3{display:flex;gap:4px;justify-content:center;margin-top:3px}
+.pips3 i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--gold)}
+.pips3 i.on{background:var(--gold)}
+.scans{position:absolute;inset:0;z-index:1;pointer-events:none}
+.scan{position:absolute;border:2px dashed #8a968f;border-radius:6px;background:rgba(150,160,155,.08)}
+.scan.contact{border-color:var(--gold);background:rgba(57,255,136,.14);animation:contact 1.6s ease-in-out infinite alternate}
+@keyframes contact{to{background:rgba(57,255,136,.26)}}
+body.arming #foeBoard .cell{cursor:cell}
+.ping{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid var(--gold);animation:ping2 1.2s ease-out forwards}
+@keyframes ping2{to{transform:scale(6);opacity:0}}
+.stamp.repair,.stamp.contact{--sc:#39ff88;--sg:rgba(57,255,136,.8)}
+.sonarBtn.ready{animation:sonarGlow 1.4s ease-in-out infinite alternate}
+@keyframes sonarGlow{to{box-shadow:0 0 0 4px rgba(57,255,136,.45),0 0 18px rgba(57,255,136,.5)}}
+#foeBoard .cell.scanprev{background:rgba(57,255,136,.28);box-shadow:inset 0 0 0 1px var(--gold)}
+.drbar{height:10px;border-radius:6px;background:#18301f;overflow:hidden;margin:10px 0 4px}
+.drbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.endBtns{display:grid;gap:0}
+.challenge{justify-content:center;margin-bottom:4px}
+.challenge button{font-size:17px;padding:10px 18px}
+.sheet .wptext{font-size:19px;line-height:1.45;color:var(--ink);text-align:left;margin:6px 0 12px;background:#050806;border:2px solid #2e4a37;border-radius:12px;padding:12px 14px}
+.wpans{display:flex;align-items:center;justify-content:center;gap:8px;font:800 28px "Atkinson Hyperlegible Next",Verdana,serif;margin-bottom:12px}
+.box.wide{width:min(220px,60%);cursor:default}
+.deploy{display:grid;gap:10px;border:2px solid var(--gold)}
+.deploy h3{font:400 22px "Black Ops One",Verdana,serif;letter-spacing:.02em;margin:0}
+.dpships{display:grid;gap:6px}
+.dpship{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid #2e4a37;background:#050806;color:var(--ink);font:16px ABeeZee,Verdana,serif;cursor:pointer;text-align:left}
+.dpship[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(57,255,136,.25)}
+.dpship small{color:var(--dim);font-size:13px;margin-left:auto;white-space:nowrap}
+.dpship.done small{color:#8de39a}
+.dpship .pips i{background:var(--hull1)}
+body.setup #meBoard .cell{cursor:pointer}
+#meBoard .cell.path{background:rgba(57,255,136,.16)}
+#meBoard .cell.cand{background:rgba(57,255,136,.45);box-shadow:inset 0 0 0 2px var(--gold)}
+#meBoard .cell.anchor{background:rgba(57,255,136,.6);box-shadow:inset 0 0 0 3px #fff}
+@media(max-width:979px){body.setup .side{order:-1}}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.how{color:var(--dim);font-size:15px;margin:0}
+.veil{position:fixed;inset:0;z-index:40;background:rgba(0,4,1,.7);display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet{width:min(420px,100%);background:#0a120c;border:2px solid #2e4a37;border-radius:20px;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+@media(max-width:600px){.veil{place-items:end center;padding:0}.sheet{border-radius:20px 20px 0 0;width:100%}}
+.sheet p{margin:0;color:var(--dim)}
+.sheet h3{margin:0 0 6px;font:400 26px "Black Ops One",Verdana,serif;letter-spacing:.02em}
+.big{font:400 44px/1.1 "Black Ops One",Verdana,serif;margin:4px 0;white-space:nowrap}
+.target{font:800 26px "Atkinson Hyperlegible Next",Verdana,serif;margin:2px 0 10px}
+.target b{color:var(--gold)}
+.eq{display:flex;align-items:center;justify-content:center;gap:6px;font:800 30px "Atkinson Hyperlegible Next",Verdana,serif;margin:4px 0 12px}
+.box{width:70px;height:62px;border-radius:12px;background:#050806;border:2px solid #2e4a37;display:grid;place-items:center;color:#fff;font:inherit;cursor:pointer;padding:0}
+.box.prod{width:92px}
+.box.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(57,255,136,.3)}
+.box:empty::after{content:"?";color:#4e6655}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{min-height:52px;font:800 24px "Atkinson Hyperlegible Next",Verdana,serif;border-radius:12px;border:0;background:#18301f;color:#fff;cursor:pointer}
+.pad button:active{background:#245a33}
+.pad .go{background:var(--hit);font-size:20px}
+.wrong{color:#ffb4a0;font-size:19px;margin:10px 0}
+.practice{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 4px}
+.practice span{background:#050806;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.choice{display:grid;gap:10px;margin-top:12px}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pic{background:#050806;border:2px solid #2e4a37;border-radius:14px;padding:6px 4px 4px;color:var(--ink);font:13px ABeeZee,Verdana,serif;cursor:pointer;display:grid;justify-items:center;gap:2px}
+.pic svg{width:52px;height:52px}
+.pic:hover{border-color:var(--gold)}
+.slots{display:flex;justify-content:center;gap:12px;align-items:center}
+.slot{width:96px;height:104px;border-radius:14px;border:2px dashed #4e6655;display:grid;place-items:center;align-content:center;gap:2px;font-size:13px;color:var(--dim);background:transparent;cursor:pointer;position:relative}
+.slot.full{border:2px solid var(--gold);background:#050806;color:var(--ink)}
+.slot svg{width:60px;height:60px}
+.slot em{position:absolute;top:-10px;left:-10px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#02140a;font:800 15px/26px "Atkinson Hyperlegible Next",Verdana,serif}
+.arrow{font-size:26px;color:var(--gold)}
+.err{color:#ffb4a0;margin-top:8px;min-height:1.5em}
+.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+#fx{position:absolute;left:0;top:0;width:0;height:0;z-index:50;pointer-events:none}
+.missile{position:absolute;left:-30px;top:-12px;width:60px;height:24px}
+.puff{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(230,236,245,.75);animation:puff .7s ease-out forwards}
+@keyframes puff{to{transform:scale(2.6);opacity:0}}
+.flash{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(#fff 0 20%,#ffd25a 40%,#ff5a2e 65%,transparent 72%);animation:flash .55s ease-out forwards}
+@keyframes flash{to{transform:scale(6);opacity:0}}
+.spark{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ffc44a;animation:spark .7s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.ring{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;border:3px solid #d7ffe5;animation:ring .8s ease-out forwards}
+@keyframes ring{to{transform:scale(4,2.4);opacity:0}}
+.drop{position:absolute;width:6px;height:9px;margin:-4px -3px;border-radius:50%;background:#d7ffe5;animation:drop .75s ease-in forwards}
+@keyframes drop{0%{transform:translate(0,0)}45%{transform:translate(calc(var(--dx)*.6),var(--up))}100%{transform:translate(var(--dx),12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.scan.contact,.sea::before,.sea::after,.swell i,.hull,.flame g,.cell.hit::after,.dots::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="ocean" aria-hidden="true"></div>
+<section id="home">
+  <div class="homeIn">
+    <div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="tag">Multiplication Battleship</p>
+    <div class="logo" role="heading" aria-level="1">Factor<b>Fleet</b></div>
+    <p class="brief">Every square hides a times fact. Write the equation, solve it, and fire. Sink the enemy fleet to win.</p>
+    <div class="homeBtns" id="homeMain"><button class="btn huge" id="startBtn">Start mission</button><button class="btn ghost" id="howBtn">How to play</button></div>
+    <div class="homeBtns" id="homeModes" hidden>
+      <p class="panelH">Choose your mission</p>
+      <div class="opts">
+        <div class="optrow"><span>Challenge</span><div class="mode challenge" role="group" aria-label="Challenge type"><button id="cFacts" aria-pressed="true">Times facts</button><button id="cWord" aria-pressed="false">Word problems</button></div></div>
+        <div class="optrow"><span>Length</span><div class="mode challenge" role="group" aria-label="Game length"><button id="lFull" aria-pressed="true">Full battle</button><button id="lQuick" aria-pressed="false">Quick mission</button></div></div>
+      </div>
+      <div class="missions">
+        <button class="mission" id="goSolo"><i class="micon" data-icon="sub"></i><strong>Solo mission</strong><span>Battle the computer's fleet</span></button>
+        <button class="mission" id="goLive"><i class="micon" data-icon="vs"></i><strong>Live battle</strong><span>Challenge a classmate on another device</span></button>
+      </div>
+      <button class="btn ghost" data-back>Back</button>
+    </div>
+    <div class="homeBtns" id="homeHow" hidden>
+      <p class="panelH">How to play</p>
+      <ol class="howlist"><li><b>Deploy</b> your ships on your board. Full battle has 5 ships on a 12 × 12 sea. Quick mission has 3 ships on a smaller sea with the 5s through 12s.</li><li><b>Pick a square</b> in enemy waters. Its row and column are your factors.</li><li><b>Solve the challenge.</b> In Times facts, write the row × column equation and its answer. In Word problems, solve the problem hiding in that square.</li><li><b>Correct?</b> Your missile launches. A mistake means a misfire!</li><li><b>Get 3 right in a row</b> to earn a sonar scan. It shows if a ship is hiding in a 3 × 3 area, and it does not use your turn.</li><li><b>Sink every enemy ship</b> before they sink yours. Then do the repair drill to fix your misses.</li></ol>
+      <button class="btn" data-back>Got it</button>
+    </div>
+  </div>
+</section>
+
+<div id="game" hidden>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <button class="btn ghost hudbtn" id="homeBtn">Home</button>
+      <button class="btn ghost hudbtn" id="muteBtn" aria-pressed="false">Sound off</button>
+      <h1>Factor <b>Fleet</b></h1>
+    </div>
+    <div class="right">
+      <div class="mode" role="group" aria-label="Game mode" hidden>
+        <button id="mCpu" aria-pressed="true">vs Computer</button>
+        <button id="mLive" aria-pressed="false">Live battle</button>
+      </div>
+      <div class="score">
+        <button class="pill sonarBtn" id="sonarBtn" aria-pressed="false" disabled><strong id="sSonar">0</strong><span>Sonar scans</span><span class="pips3" id="streak" aria-hidden="true"><i></i><i></i><i></i></span></button>
+        <div class="pill"><strong id="sFacts">0 / 0</strong><span id="sFactsL">Facts correct</span></div>
+        <div class="pill"><strong id="sFoe">5</strong><span id="sFoeL">Enemy ships left</span></div>
+        <div class="pill"><strong id="sMe">5</strong><span>Your ships left</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="msg" id="msgRow"><span id="msg" role="status" aria-live="polite">Your turn. Tap a square in enemy waters.</span><span class="code" id="codeShow" hidden></span></div>
+  <div class="arena">
+    <section>
+      <h2><span id="foeTitle">Enemy waters</span> <small>Row × Column = your target</small></h2>
+      <div class="board" id="foeBoard"></div>
+    </section>
+    <div class="side">
+      <section>
+        <h2>Your fleet <small id="fleetNote">Shuffle until you like it</small></h2>
+        <div class="board" id="meBoard"></div>
+      </section>
+      <div class="card deploy" id="deploy" hidden>
+        <h3>Deploy your fleet</h3>
+        <p class="how">Pick a ship, tap its first square on your board, then tap a gold square to choose where it ends. Tap a placed ship to move it.</p>
+        <div class="dpships" id="dpShips"></div>
+        <div class="tools"><button class="btn ghost" id="dpRandom">Random</button><button class="btn ghost" id="dpClear">Clear</button><button class="btn" id="dpReady" disabled>Ready for battle</button></div>
+      </div>
+      <div class="swatches" id="swatches"><span>Ship color</span></div>
+      <div class="tools">
+        
+        <button class="btn ghost" id="restart">New game</button>
+      </div>
+      <div class="fleet">
+        <div class="card"><h3 id="foeListT">Enemy fleet</h3><div id="foeList"></div></div>
+        <div class="card"><h3>Your fleet</h3><div id="meList"></div></div>
+      </div>
+      <p class="how" id="howTxt">Pick a square, then type its equation (row × column) and the answer. Get both right to launch your missile. A mistake misfires and the other side fires next. Sink every enemy ship to win.</p>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="veil" id="qVeil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qTarget">
+    <p id="qLead">Target locked. Write the equation, then solve it!</p>
+    <div class="target" id="qTarget">Row <b>7</b>, Column <b>9</b></div>
+    <div id="qAsk">
+      <div id="wpBox" hidden><p class="wptext" id="wpText"></p><button class="btn ghost speak" id="wpSpeak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Read aloud</button><div class="wpans"><span id="wpPre"></span><span class="box wide on" id="wpAns"></span><span id="wpUnit"></span></div></div>
+      <div class="eq" id="eqRow"><button class="box" data-i="0" aria-label="First factor"></button>×<button class="box" data-i="1" aria-label="Second factor"></button>=<button class="box prod" data-i="2" aria-label="Product"></button></div>
+      <div class="pad" id="pad"></div>
+      <button class="btn full" id="wpFire" hidden>Fire</button>
+      <button class="btn ghost full" id="qCancel">Pick a different square</button>
+    </div>
+    <div id="qWrong" hidden>
+      <div class="wrong" id="qWrongTxt"></div>
+      <button class="btn full" id="qGo">Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="liveVeil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="liveH">
+    <div id="lvChoose">
+      <h3 id="liveH">Live battle</h3>
+      <p>Play a classmate on another device. One player hosts and gets two secret pictures. The other player taps the same two pictures in the same order to join.</p>
+      <div class="choice">
+        <button class="btn" id="lvHost">Host a battle</button>
+        <button class="btn ghost" id="lvJoinBtn">Join a battle</button>
+        <button class="btn ghost" id="lvClose">Back to the computer game</button>
+      </div>
+    </div>
+    <div id="lvWait" hidden>
+      <h3>Your battle code</h3>
+      <p>Show your opponent these pictures. They tap them in this order.</p>
+      <div class="slots" id="hostCode" style="margin:18px 0 10px"></div>
+      <p class="dots" id="waitTxt">Waiting for your opponent</p>
+      <button class="btn ghost full" id="lvCancel">Cancel</button>
+    </div>
+    <div id="lvJoin" hidden>
+      <h3>Join a battle</h3>
+      <p>Tap your opponent's two pictures in order.</p>
+      <div class="slots" id="joinSlots" style="margin-top:16px"></div>
+      <div class="pics" id="pics"></div>
+      <button class="btn full" id="lvJoinGo" disabled>Join battle</button>
+      <button class="btn ghost full" id="lvBack">Back</button>
+    </div>
+    <div class="err" id="lvErr" role="alert"></div>
+  </div>
+</div>
+
+<div class="veil" id="endVeil" hidden>
+  <div class="sheet">
+    <div class="big" id="endTitle" style="font-size:38px">Victory!</div>
+    <p id="endTxt"></p>
+    <div id="endPractice"></div>
+    <button class="btn full" id="drStart" hidden>Repair drill</button>
+    <button class="btn full" id="again">Play again</button>
+    <button class="btn ghost full" id="endHome">Home base</button>
+  </div>
+</div>
+<div class="veil" id="drVeil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="drH">
+    <h3 id="drH">Repair drill</h3>
+    <p id="drProg">Fix each miss to repair your fleet.</p>
+    <div class="drbar"><i id="drFill"></i></div>
+    <p class="wptext" id="drText"></p>
+    <button class="btn ghost speak" id="drSpeak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Read aloud</button>
+    <div class="wpans"><span id="drPre"></span><span class="box wide on" id="drAns"></span><span id="drUnit"></span></div>
+    <div class="pad" id="drPad"></div>
+    <button class="btn full" id="drGo">Repair</button>
+    <div class="wrong" id="drMsg" role="status"></div>
+    <button class="btn ghost full" id="drQuit">Finish later</button>
+  </div>
+</div>
+<div id="fx"></div>
+<div class="stamp" id="stamp" aria-hidden="true" hidden></div>
+
+<script>
+{
+const FULL=[["Aircraft Carrier",5],["Battleship",4],["Submarine",3],["Destroyer",3],["Patrol Boat",2]],QUICK=[["Battleship",4],["Destroyer",3],["Patrol Boat",2]];
+let N=12,OFF=0,SHIPS=FULL;
+const fv=i=>i+1+OFF;
+const COLORS=[["Steel","#d4dde5","#7b8894"],["Red","#ff8a7a","#b3261e"],["Orange","#ffb067","#c4621a"],["Gold","#ffe27a","#b88a0c"],["Green","#8de39a","#2f8a45"],["Teal","#7fe3df","#1c8c8a"],["Purple","#c9aaff","#6a3fc0"],["Pink","#ffb0d6","#c2407e"]];
+const PICS=[
+["anchor","Anchor",'<circle cx="24" cy="9" r="4" fill="none" stroke="#39ff88" stroke-width="3"/><path d="M24 13v27M15 20h18M9 29c2 8 9 11 15 11s13-3 15-11" fill="none" stroke="#39ff88" stroke-width="3.5" stroke-linecap="round"/>'],
+["fish","Fish",'<path d="M6 24c6-9 18-11 28 0-10 11-22 9-28 0z" fill="#ff8a3d"/><path d="M33 24l10-8v16z" fill="#ff8a3d"/><circle cx="14" cy="22" r="2" fill="#050806"/>'],
+["octopus","Octopus",'<path d="M12 27a12 12 0 0 1 24 0z" fill="#c77dff"/><path d="M14 26c0 8-4 10-6 14M20 26c0 8-2 12-3 15M28 26c0 8 2 12 3 15M34 26c0 8 4 10 6 14" stroke="#c77dff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="19" cy="20" r="2" fill="#050806"/><circle cx="29" cy="20" r="2" fill="#050806"/>'],
+["crab","Crab",'<ellipse cx="24" cy="29" rx="12" ry="8" fill="#ff5a4e"/><path d="M14 25 9 17M34 25l5-8" stroke="#ff5a4e" stroke-width="3"/><circle cx="8" cy="13" r="5" fill="#ff5a4e"/><circle cx="40" cy="13" r="5" fill="#ff5a4e"/><path d="M14 33l-6 6M18 36l-4 6M34 33l6 6M30 36l4 6" stroke="#ff5a4e" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="26" r="1.8" fill="#050806"/><circle cx="28" cy="26" r="1.8" fill="#050806"/>'],
+["starfish","Starfish",'<path d="M24 5l5.6 12.4 13.4 1.5-10 9.2 2.8 13.3L24 34.7 12.2 41.4l2.8-13.3-10-9.2 13.4-1.5z" fill="#ffb347" stroke="#ffb347" stroke-width="3" stroke-linejoin="round"/>'],
+["whale","Whale",'<path d="M5 29c0-9 10-14 22-12 8 1 12 6 12 12 0 7-8 10-18 10S5 36 5 29z" fill="#5aa9ff"/><path d="M38 26c3-4 6-6 8-6-1 4-3 7-6 9" fill="#5aa9ff"/><circle cx="13" cy="27" r="2" fill="#050806"/><path d="M22 15c0-4-3-6-5-7M22 15c0-4 3-6 5-7" stroke="#bfe3ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>'],
+["sailboat","Sailboat",'<path d="M24 6v28" stroke="#fff" stroke-width="2.5"/><path d="M26 8l14 24H26z" fill="#fff"/><path d="M22 12 10 32h12z" fill="#39ff88"/><path d="M6 35h36l-6 7H12z" fill="#ff6b4a"/>'],
+["lighthouse","Lighthouse",'<path d="M18 43l3-28h6l3 28z" fill="#fff"/><path d="M19.4 31h9.2l.6 5H18.8zM20.6 21h6.8l.5 4.5h-7.8z" fill="#ff5a4e"/><rect x="19" y="9" width="10" height="6" rx="1" fill="#39ff88"/><path d="M17 9h14l-7-5z" fill="#ff5a4e"/>'],
+["turtle","Turtle",'<path d="M9 31a14 12 0 0 1 28 0z" fill="#3fbf6a"/><path d="M15 23l8 4 8-4M23 27v4" stroke="#1f7a40" stroke-width="2" fill="none"/><circle cx="40" cy="28" r="4.5" fill="#8ee09f"/><path d="M13 31l-3 6M33 31l3 6" stroke="#8ee09f" stroke-width="4.5" stroke-linecap="round"/><circle cx="41.5" cy="27" r="1.2" fill="#050806"/>']];
+const picSvg=id=>{const p=PICS.find(x=>x[0]===id);return p?`<svg viewBox="0 0 48 48" aria-hidden="true">${p[2]}</svg>`:""};
+const picName=id=>(PICS.find(x=>x[0]===id)||[,""])[1];
+const $=id=>document.getElementById(id);
+const rand=n=>Math.floor(Math.random()*n);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,200):ms));
+const store={get(s,k){try{return JSON.parse(window[s].getItem(k))}catch(e){return null}},set(s,k,v){try{v==null?window[s].removeItem(k):window[s].setItem(k,JSON.stringify(v))}catch(e){}}};
+let quick=store.get("localStorage","ffLen")==="quick",soundOn=store.get("localStorage","ffSound")===true,AC=null,arming=false;
+function setLen(q){quick=!!q;N=quick?8:12;OFF=quick?4:0;SHIPS=quick?QUICK:FULL;document.body.style.setProperty("--n",N);store.set("localStorage","ffLen",quick?"quick":"full");$("lFull").setAttribute("aria-pressed",!quick);$("lQuick").setAttribute("aria-pressed",quick)}
+function ac(){if(!soundOn)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function noise(a,dur){const b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n}
+function tone(a,type,f1,f2,t,dur,vol){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+function sfx(kind){
+  const a=ac();if(!a)return;const t=a.currentTime;
+  const nz=(dur,type,f1,f2,vol,attack)=>{const n=noise(a,dur),f=a.createBiquadFilter(),g=a.createGain();f.type=type;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);n.stop(t+dur)};
+  if(kind==="launch")nz(1.1,"bandpass",350,2600,.22,.15);
+  else if(kind==="boom"){nz(1.4,"lowpass",1200,60,.9,.01);tone(a,"sine",90,35,t,.8,.6)}
+  else if(kind==="splash")nz(.7,"highpass",900,3000,.3,.02);
+  else if(kind==="misfire"){tone(a,"sawtooth",240,60,t,.55,.12);nz(.25,"bandpass",2000,500,.2,.01)}
+  else if(kind==="ping"){tone(a,"sine",1400,1300,t,1.2,.25);tone(a,"sine",1400,1300,t+.35,.9,.1)}
+  else if(kind==="repair"){tone(a,"triangle",660,660,t,.18,.2);tone(a,"triangle",990,990,t+.15,.3,.2)}
+}
+function setSound(on){soundOn=on;store.set("localStorage","ffSound",on);$("muteBtn").textContent=on?"Sound on":"Sound off";$("muteBtn").setAttribute("aria-pressed",on);if(on)ac()}
+const canSpeak="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/×/g," times ").replace(/÷/g," divided by "));u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{canSpeak&&speechSynthesis.cancel()}catch(e){}}
+function charge(ok){S.streak=S.streak||0;S.sonar=S.sonar||0;if(!ok){S.streak=0;return}S.streak++;if(S.streak>=3){S.streak=0;S.sonar++;S.newSonar=1}}
+function addDrill(o){S.drill=S.drill||[];if(!S.drill.some(d=>d.eq===o.eq))S.drill.push(o)}
+function checkAns(o,g){
+  const u=o.unit?" "+o.unit:"";
+  if(o.est){
+    const lo=Math.min(o.exact,o.a)-o.tol,hi=Math.max(o.exact,o.a)+o.tol,q=g/o.step,friendly=Math.abs(q-Math.round(q))<1e-9;
+    const a0=Math.ceil((lo-1e-9)/o.step)*o.step,a1=Math.floor((hi+1e-9)/o.step)*o.step,inside=g>=lo-1e-9&&g<=hi+1e-9;
+    return {ok:friendly&&inside,msg:inside?`${o.pre}${Math.round(g*100)/100} is too exact. The word "about" means estimate with friendly numbers: ${o.eq}${u}.`:`Not quite. "About" means estimate: ${o.eq}${u}. Any estimate from ${o.pre}${a0} to ${o.pre}${a1} works.`};
+  }
+  return {ok:Math.abs(g-o.a)<1e-6,msg:`Not quite. ${o.eq}${u}.`};
+}
+let S,run=0,busy=false,pending=null,vals=["","",""],idx=0,L=null,color=store.get("localStorage","ffColor")||0,sel=0,anchor=null,wantLive=false,candCache=[],qmode=store.get("localStorage","ffQ")==="word"?"word":"facts",wv="",wp=null;
+
+function place(){
+  for(;;){
+    const occ=new Set(),ships=[];
+    for(const [n,l] of SHIPS){
+      let ok=false;
+      for(let t=0;t<400&&!ok;t++){
+        const v=Math.random()<.5,r=rand(v?N-l+1:N),c=rand(v?N:N-l+1),cells=[];
+        for(let i=0;i<l;i++)cells.push(v?[r+i,c]:[r,c+i]);
+        if(cells.every(([a,b])=>{for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)if(occ.has((a+x)+","+(b+y)))return false;return true})){
+          cells.forEach(([a,b])=>occ.add(a+","+b));ships.push({n,cells,hits:0});ok=true;
+        }
+      }
+      if(!ok)break;
+    }
+    if(ships.length===SHIPS.length)return ships;
+  }
+}
+function newGame(){S={seed:rand(1e6),streak:0,sonar:0,scans:[],drill:[],setup:true,me:{ships:[],shots:{}},foe:{ships:place(),shots:{}},turn:"me",started:false,right:0,tries:0,practice:[],over:null,ai:[]}}
+function norm(B){for(const s of B.ships)s.hits=s.cells.filter(([a,b])=>B.shots[a+","+b]==="hit").length}
+
+function build(side){
+  let h='<div class="corner">×</div><div class="cols">';
+  for(let i=1;i<=N;i++)h+=`<span>${i+OFF}</span>`;
+  h+='</div><div class="rows">';
+  for(let i=1;i<=N;i++)h+=`<span>${i+OFF}</span>`;
+  h+='</div><div class="sea">'+(side==="foe"?'<i class="bsweep"></i>':'');
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)h+=`<button class="cell" data-r="${r}" data-c="${c}" aria-label="Row ${fv(r)}, column ${fv(c)}"${side==="me"?' tabindex="-1"':''}></button>`;
+  $(side+"Board").innerHTML=h+"</div>";
+}
+const cellEl=(side,r,c)=>$(side+"Board").querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+const sunk=s=>s.hits===s.cells.length;
+function shipAt(side,r,c){for(const s of S[side].ships){const i=s.cells.findIndex(([a,b])=>a===r&&b===c);if(i>-1)return {s,i}}return null}
+
+const FLAME='<span class="flame" aria-hidden="true"><svg viewBox="0 0 40 50"><g class="f1"><path d="M20 2c4 10 14 14 14 28 0 10-6 17-14 17S6 40 6 30c0-8 5-11 7-17 2 5 4 7 6 7 0-7-2-12 1-18z" fill="#ff4a1c"/></g><g class="f2"><path d="M20 14c3 7 9 10 9 18 0 7-4 12-9 12s-9-5-9-12c0-5 3-7 4-11 1 3 3 5 4 5 0-4-1-8 1-12z" fill="#ff9a1f"/></g><g class="f3"><path d="M20 26c2 4 5 6 5 10 0 4-2 7-5 7s-5-3-5-7c0-3 2-5 3-7 0 2 1 3 2 3z" fill="#ffe36a"/></g></svg></span>';
+function shipSvg(n,l){
+  const W=l*40,A='fill="var(--hull2)"',S='stroke="var(--hull2)"';
+  const hull=`<path d="M3 24H${W-3}l-10 11H12z" fill="var(--hull1)"/><path d="M12 33H${W-14}" stroke="rgba(0,0,0,.3)" stroke-width="2"/>`;
+  let top;
+  if(n==="Submarine")return `<svg viewBox="0 0 ${W} 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 26c0-6 12-9 34-9h44c16 0 26 4 26 9s-10 9-26 9H42c-22 0-34-3-34-9z" fill="var(--hull1)"/><path d="M52 17l4-10h18l4 10z" ${A}/><path d="M66 7V1h7" ${S} stroke-width="2.5" fill="none"/><path d="M8 26 1 19v14z" ${A}/><g fill="rgba(0,0,0,.35)"><circle cx="36" cy="26" r="2.5"/><circle cx="50" cy="26" r="2.5"/><circle cx="86" cy="26" r="2.5"/><circle cx="100" cy="26" r="2.5"/></g></svg>`;
+  if(n==="Aircraft Carrier")top=`<path d="M0 18H${W}l-4 6H4z" ${A}/><path d="M12 21H${W-16}" stroke="#e2f5e8" stroke-width="1.2" stroke-dasharray="7 6" opacity=".6"/><path d="M128 18V7h18v11z" ${A}/><path d="M137 7V0M131 3h12" ${S} stroke-width="2"/>`;
+  else if(n==="Battleship")top=`<path d="M52 24v-8h14v-7h18v7h18v8z" ${A}/><path d="M74 9V0M66 4l-10-4" ${S} stroke-width="2.5"/><rect x="112" y="18" width="18" height="6" rx="2" ${A}/><path d="M128 20h18" ${S} stroke-width="3"/><rect x="22" y="18" width="18" height="6" rx="2" ${A}/><path d="M24 20H8" ${S} stroke-width="3"/>`;
+  else if(n==="Destroyer")top=`<path d="M36 24v-8h12v-6h14v6h14v8z" ${A}/><path d="M55 10V1M48 5l-9-3" ${S} stroke-width="2.5"/><rect x="84" y="19" width="14" height="5" rx="2" ${A}/><path d="M96 21h12" ${S} stroke-width="2.5"/>`;
+  else top=`<path d="M22 24v-9h22l7 9z" ${A}/><rect x="27" y="17" width="14" height="3" fill="rgba(0,0,0,.4)"/><path d="M30 15V5" ${S} stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} 40" preserveAspectRatio="none" aria-hidden="true">${top}${hull}</svg>`;
+}
+function render(){
+  const live=!!L;candCache=S.setup&&anchor&&sel!=null?cands(anchor):[];
+  for(const side of ["me","foe"]){
+    const B=S[side];
+    $(side+"Board").querySelectorAll(".cell").forEach(el=>{
+      const r=+el.dataset.r,c=+el.dataset.c,shot=B.shots[r+","+c],at=shipAt(side,r,c);
+      let h="";
+      if(shot==="hit")h+=FLAME;
+      if(shot&&qmode==="facts")h+=`<span class="n">${fv(r)*fv(c)}</span>`;
+      el.className="cell"+(shot?" "+shot:"")+(pending&&side==="foe"&&pending.r===r&&pending.c===c?" aim":"")+(side==="me"?setupCls(r,c):"");
+      el.innerHTML=h;
+    });
+    const sea=$(side+"Board").querySelector(".sea");let lay=sea.querySelector(".ships");
+    if(!lay){lay=document.createElement("div");lay.className="ships";sea.prepend(lay)}
+    lay.innerHTML=B.ships.filter(s=>side==="me"||sunk(s)).map(s=>{
+      const l=s.cells.length,v=l>1&&s.cells[0][1]===s.cells[1][1],r0=Math.min(...s.cells.map(x=>x[0])),c0=Math.min(...s.cells.map(x=>x[1])),u=100/N;
+      const st=`top:${r0*u}%;width:${l*u}%;height:${u}%;`+(v?`left:${(c0+1)*u}%;transform:rotate(90deg)`:`left:${c0*u}%`);
+      return `<div class="shipv${sunk(s)?" sunk":""}" style="${st}">${shipSvg(s.n,l)}</div>`;
+    }).join("");
+    if(side==="foe"){let sc=sea.querySelector(".scans");if(!sc){sc=document.createElement("div");sc.className="scans";sea.prepend(sc)}
+      const u=100/N;sc.innerHTML=(S.scans||[]).map(o=>{const r0=Math.max(0,o.r-1),c0=Math.max(0,o.c-1),r1=Math.min(N-1,o.r+1),c1=Math.min(N-1,o.c+1);return `<div class="scan${o.hit?" contact":""}" style="top:${r0*u}%;left:${c0*u}%;width:${(c1-c0+1)*u}%;height:${(r1-r0+1)*u}%"></div>`}).join("")}
+    $(side==="me"?"sMe":"sFoe").textContent=B.ships.filter(s=>!sunk(s)).length;
+    $(side+"List").innerHTML=B.ships.map(s=>`<div class="ship${sunk(s)?" sunk":""}"><span>${s.n}</span><span class="pips">${s.cells.map((_,i)=>`<i class="${side==="me"?(i<s.hits?"x":""):(sunk(s)?"x":"")}"></i>`).join("")}</span></div>`).join("");
+  }
+  $("sFacts").textContent=`${S.right} / ${S.tries}`;
+  $("sSonar").textContent=S.sonar||0;$("sonarBtn").disabled=!(S.sonar>0)||!!S.setup||!!S.over;$("sonarBtn").classList.toggle("ready",S.sonar>0);$("sonarBtn").setAttribute("aria-pressed",arming);document.body.classList.toggle("arming",arming);
+  $("streak").querySelectorAll("i").forEach((d,i)=>d.classList.toggle("on",i<(S.streak||0)));
+  $("sFactsL").textContent=qmode==="word"?"Problems correct":"Facts correct";
+  $("howTxt").textContent=qmode==="word"?"Pick a square, then solve its word problem. A correct answer launches your missile. A mistake misfires and the other side fires next. Sink every enemy ship to win.":"Pick a square, then type its equation (row × column) and the answer. Get both right to launch your missile. A mistake misfires and the other side fires next. Sink every enemy ship to win.";
+  $("fleetNote").textContent=S.setup?`${S.me.ships.length} of ${SHIPS.length} ships placed`:"Defend your ships";
+  renderDeploy();
+  $("sFoeL").textContent=live?"Opponent ships left":"Enemy ships left";
+  $("foeListT").textContent=live?"Opponent's fleet":"Enemy fleet";
+  $("foeTitle").textContent=live?"Opponent's waters":"Enemy waters";
+  $("restart").textContent=live?"Leave battle":"New game";
+  $("mCpu").setAttribute("aria-pressed",!live);$("mLive").setAttribute("aria-pressed",live||wantLive);if(!live)$("mCpu").setAttribute("aria-pressed",!wantLive);
+}
+function say(t,foe){$("msg").textContent=t;$("msgRow").classList.toggle("foe",!!foe)}
+
+/* ---------- ship color ---------- */
+function applyColor(){
+  const c=COLORS[color]||COLORS[0],bs=document.body.style;bs.setProperty("--hull1",c[1]);bs.setProperty("--hull2",c[2]);
+  $("swatches").querySelectorAll(".sw").forEach((b,i)=>b.setAttribute("aria-pressed",i===color));
+}
+$("swatches").insertAdjacentHTML("beforeend",COLORS.map((c,i)=>`<button class="sw" data-i="${i}" aria-label="${c[0]} ships" title="${c[0]}"><i style="background:linear-gradient(${c[1]},${c[2]})"></i></button>`).join(""));
+$("swatches").addEventListener("click",e=>{const b=e.target.closest(".sw");if(!b)return;color=+b.dataset.i;store.set("localStorage","ffColor",color);applyColor()});
+
+/* ---------- animation ---------- */
+const fx=$("fx");
+const missile=body=>`<svg viewBox="-8 0 48 16" width="60" height="24"><path d="M8 8 L-6 4 L-6 12Z" fill="#ffb13b"/><path d="M4 8 L-1 6 L-1 10Z" fill="#fff3b0"/><path d="M6 3 L2 0 L2 5Z M6 13 L2 16 L2 11Z" fill="#c23a22"/><rect x="4" y="4.5" width="26" height="7" rx="2" fill="${body}"/><rect x="12" y="4.5" width="3" height="7" fill="#c23a22"/><path d="M30 4.5 Q40 8 30 11.5Z" fill="#c23a22"/></svg>`;
+function center(el){const b=el.getBoundingClientRect();return {x:b.left+b.width/2+scrollX,y:b.top+b.height/2+scrollY}}
+function add(cls,p,style){const d=document.createElement("div");d.className=cls;d.style.left=p.x+"px";d.style.top=p.y+"px";if(style)Object.assign(d.style,style);fx.appendChild(d);d.addEventListener("animationend",()=>d.remove());return d}
+function launch(a,b,body){
+  return new Promise(done=>{
+    sfx("launch");const m=document.createElement("div");m.className="missile";m.innerHTML=missile(body);fx.appendChild(m);
+    const dist=Math.hypot(b.x-a.x,b.y-a.y),cx=(a.x+b.x)/2,cy=Math.min(a.y,b.y)-Math.max(70,dist*.4);
+    const dur=reduce?150:Math.min(1500,650+dist*.9);let t0=0,last=0;
+    function step(ts){
+      if(!t0)t0=ts;const t=Math.min(1,(ts-t0)/dur),e=t<.5?2*t*t:1-((-2*t+2)**2)/2,u=1-e;
+      const x=u*u*a.x+2*u*e*cx+e*e*b.x,y=u*u*a.y+2*u*e*cy+e*e*b.y;
+      const ang=Math.atan2(2*u*(cy-a.y)+2*e*(b.y-cy),2*u*(cx-a.x)+2*e*(b.x-cx))*180/Math.PI;
+      m.style.transform=`translate(${x}px,${y}px) rotate(${ang}deg)`;
+      if(ts-last>25&&!reduce){add("puff",{x,y});last=ts}
+      if(t<1)requestAnimationFrame(step);else{m.remove();done()}
+    }
+    requestAnimationFrame(step);
+  });
+}
+function boom(p,board){
+  sfx("boom");add("flash",p);
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+Math.random()*.4,d=30+Math.random()*40;add("spark",p,{"--dx":Math.cos(a)*d+"px","--dy":Math.sin(a)*d+"px",background:i%3?"#ffc44a":"#ff5a2e"})}
+  for(let i=0;i<4;i++)setTimeout(()=>add("puff",{x:p.x+rand(20)-10,y:p.y-rand(14)},{background:"rgba(70,70,80,.7)",width:"16px",height:"16px"}),120*i);
+  board.classList.remove("shake");void board.offsetWidth;board.classList.add("shake");
+}
+function splash(p){
+  sfx("splash");add("ring",p);setTimeout(()=>add("ring",p),160);
+  for(let i=0;i<9;i++)add("drop",p,{"--dx":(rand(50)-25)+"px","--up":-(22+rand(26))+"px",animationDelay:rand(80)+"ms"});
+}
+async function fly(tgt,r,c,body){
+  let from;
+  if(tgt==="foe"){const live=S.me.ships.filter(s=>!sunk(s)),s=live[rand(live.length)]||S.me.ships[0],[a,b]=s.cells[rand(s.cells.length)];from=center(cellEl("me",a,b))}
+  else{const sb=$("foeBoard").querySelector(".sea").getBoundingClientRect();from={x:sb.left+sb.width/2+scrollX,y:sb.top+scrollY-20}}
+  const cell=cellEl(tgt,r,c);await launch(from,center(cell),body);return center(cell);
+}
+let stampT;
+function stamp(word,sub,kind){
+  const s=$("stamp");s.hidden=true;void s.offsetWidth;s.className="stamp "+kind;
+  if(kind==="misfire")sfx("misfire");else if(kind==="repair")sfx("repair");
+  s.innerHTML="<b></b><i></i>";s.firstChild.textContent=word;s.lastChild.textContent=sub;s.hidden=false;
+  clearTimeout(stampT);stampT=setTimeout(()=>s.hidden=true,1550);
+}
+function strike(tgt,r,c,p){
+  const B=S[tgt],at=shipAt(tgt,r,c);B.shots[r+","+c]=at?"hit":"miss";norm(B);
+  if(at)boom(p,$(tgt+"Board"));else splash(p);
+  const mine=tgt==="foe",who=L?"Your opponent":"The enemy",facts=qmode==="facts",f=facts?`${fv(r)} × ${fv(c)} = ${fv(r)*fv(c)}`:`Row ${fv(r)}, column ${fv(c)}`,loc=facts?`${fv(r)} × ${fv(c)}`:`row ${fv(r)}, column ${fv(c)}`;
+  if(mine)at&&sunk(at.s)?stamp("SUNK!","You sank their "+at.s.n,"sunk"):at?stamp("HIT!",f,"hit"):stamp("MISS",f,"miss");
+  if(at&&sunk(at.s))say(mine?`Direct hit! You sank their ${at.s.n}!`:`${who} sank your ${at.s.n}!`,!mine);
+  else if(at)say(mine?`Hit! ${f}. Something is out there!`:`${who} hit your ${at.s.n} at ${loc}!`,!mine);
+  else say(mine?`Splash! ${f} was empty water.`:`${who} missed at ${loc}.`,!mine);
+  if(mine&&S.newSonar){S.newSonar=0;say($("msg").textContent+" 3 in a row: you earned a sonar scan! Tap Sonar scans at the top to use it.");const g=run;setTimeout(()=>run===g&&stamp("SONAR READY","Tap Sonar scans to use it","contact"),1600)}
+  render();return at;
+}
+const narrow=()=>innerWidth<980;
+const look=side=>{if(narrow())$(side+"Board").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"})};
+const myBody=()=>(COLORS[color]||COLORS[0])[1];
+
+/* ---------- computer game ---------- */
+/* run goes up when a game starts or the player goes Home. A shot still in the air checks it and
+   stops, so it can't land in the next game. */
+async function cpuFire(att,r,c){
+  const g=run;busy=true;const tgt=att==="me"?"foe":"me";
+  const p=await fly(tgt,r,c,att==="me"?myBody():"#e9eef3");if(run!==g)return;
+  const at=strike(tgt,r,c,p);
+  if(att==="foe"){
+    const nb=(r,c)=>{for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=r+x,b=c+y;if(a>=0&&b>=0&&a<N&&b<N&&!S.me.shots[a+","+b])S.ai.push([a,b])}};
+    if(at&&sunk(at.s)){S.ai=[];for(const s of S.me.ships)if(!sunk(s))for(const [a,b] of s.cells)if(S.me.shots[a+","+b]==="hit")nb(a,b)}
+    else if(at)nb(r,c);
+  }
+  if(S[tgt].ships.every(sunk)){await wait(900);return run===g&&end(att==="me")}
+  await wait(1100);if(run!==g)return;
+  if(att==="me")cpuTurn();else myTurn();
+}
+async function cpuTurn(){
+  const g=run;S.turn="foe";busy=true;say("The enemy is taking aim…",true);look("me");
+  await wait(900);if(run!==g)return;
+  let t;
+  while(S.ai.length&&!t){const [a,b]=S.ai.pop();if(!S.me.shots[a+","+b])t=[a,b]}
+  if(!t){const open=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!S.me.shots[r+","+c])open.push([r,c]);t=open[rand(open.length)]}
+  cpuFire("foe",t[0],t[1]);
+}
+function myTurn(){S.turn="me";busy=false;look("foe");say("Your turn. Tap a square in enemy waters.")}
+
+/* ---------- equation sheet ---------- */
+/* ---------- word problems ---------- */
+function makeWP(r,c){
+  const R=fv(r),C=fv(c);let x=(((S.seed||7)^(R*73856093)^(C*19349663))>>>0);
+  const rnd=()=>{x=(x+0x6D2B79F5)>>>0;let t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const ri=k=>Math.floor(rnd()*k),pk=a=>a[ri(a.length)];
+  const nf=v=>v%5===0?v+2:v,r2=v=>Math.round(v*100)/100,n=v=>String(r2(v)),m=v=>"$"+r2(v).toFixed(2),r10=v=>Math.round(v/10)*10,noFive=v=>v%10===5?v+1:v;
+  const E=(p,exact,est,step,eq,money)=>({t:p[0],unit:p[1]||"",a:est,exact:r2(exact),est:1,step,tol:Math.max(step,.08*exact),eq,pre:money?"$":"",as:String(est)});
+  const W=(p,ans,eq,money)=>({t:p[0],unit:p[1]||"",a:r2(ans),eq,pre:money?"$":"",as:money?r2(ans).toFixed(2):n(ans)});
+  const cents=[.15,.25,.4,.6,.75,.85,.9,.2,.35,.65];
+  const v=ri(3),nz=v=>v%10===0?v+3:v,d1=()=>(ri(9)+1)/10,d2=()=>pk([.15,.25,.35,.45,.55,.65,.75,.85,.95,.12,.38,.64]);
+  const unitOf=(d,one,many)=>d<=1?one:many;
+  switch(ri(11)){
+    case 0:{const a=nz(R*37+ri(90)+120),b=nz(C*41+ri(90)+95);return W([[`The submarine traveled ${a} miles on Monday and ${b} miles on Tuesday. How many miles did it travel in all?`,"miles"],[`A supply ship carries ${a} boxes of food and ${b} boxes of water. How many boxes does it carry altogether?`,"boxes"],[`The radar spotted ${a} fish in one school and ${b} fish in another. How many fish did it spot in all?`,"fish"]][v],a+b,`${a} + ${b} = ${a+b}`)}
+    case 1:{const b=nz(C*43+ri(90)+60),big=nz(b+R*57+ri(90)+110);return W([[`The aircraft carrier has ${big} sailors on board. ${b} sailors go ashore. How many sailors are still on board?`,"sailors"],[`A ship needs to sail ${big} miles. It has already sailed ${b} miles. How many miles are left?`,"miles"],[`The navy ordered ${big} life jackets, and ${b} have arrived. How many more life jackets are still coming?`,"life jackets"]][v],big-b,`${big} − ${b} = ${big-b}`)}
+    case 2:{const two=rnd()<.4,x=two?nz(R+ri(30)+12):nz(R*13+ri(60)+24),y=two?nz(C+ri(14)+11):C%7+3;
+      return W([[`Each ship in the fleet carries ${x} crates. How many crates do ${y} ships carry?`,"crates"],[`A submarine dives ${x} feet every minute. How many feet does it dive in ${y} minutes?`,"feet"],[`The galley serves ${x} meals each day. How many meals does it serve in ${y} days?`,"meals"]][v],x*y,`${x} × ${y} = ${x*y}`)}
+    case 3:{const two=rnd()<.35;let d=two?11+ri(14):3+ri(7);if(d===20)d=21;const q=two?nz(R+ri(20)+12):nz(R*9+ri(40)+16),tot=q*d;
+      return W([[`The captain shares ${tot} rations equally among ${d} crews. How many rations does each crew get?`,"rations"],[`${tot} sailors line up in ${d} equal rows. How many sailors are in each row?`,"sailors"],[`A cargo ship has ${tot} barrels packed equally into ${d} holds. How many barrels are in each hold?`,"barrels"]][v],q,`${tot} ÷ ${d} = ${q}`)}
+    case 4:{
+      if(v===0){const p=R+ri(20)+d2(),q=C+ri(15)+d2();return W([`At the harbor shop, a compass costs ${m(p)} and a flashlight costs ${m(q)}. How much do they cost together?`],p+q,`${m(p)} + ${m(q)} = ${m(p+q)}`,1)}
+      const L1=R+ri(9)+2+d1(),L2=C+ri(6)+1+d2();
+      return W(v===1?[`A whale swam ${n(L1)} kilometers before lunch and ${n(L2)} kilometers after lunch. How far did it swim in all?`,"kilometers"]:[`A storm dropped ${n(L1)} centimeters of rain on Monday and ${n(L2)} centimeters on Tuesday. How much rain fell in all?`,"centimeters"],L1+L2,`${n(L1)} + ${n(L2)} = ${n(L1+L2)}`)}
+    case 5:{
+      if(v===0){const p=R+ri(8)+d2(),pay=Math.ceil((p+1)/10)*10;return W([`A sailor buys a map for ${m(p)} and pays with a $${pay} bill. How much change does she get?`],pay-p,`$${pay}.00 − ${m(p)} = ${m(pay-p)}`,1)}
+      const L2=C%7+1+d2(),L1=L2+R+ri(9)+2+d1();
+      return W(v===1?[`A rope is ${n(L1)} meters long. The crew cuts off ${n(L2)} meters. How long is the rope now?`,"meters"]:[`A dolphin swam ${n(L1)} kilometers and a sea turtle swam ${n(L2)} kilometers. How much farther did the dolphin swim?`,"kilometers"],L1-L2,`${n(L1)} − ${n(L2)} = ${n(L1-L2)}`)}
+    case 6:{
+      if(v===0){const d=R%9+1+d1(),k=C%7+3+(rnd()<.4?10:0);return W([`Each crate of supplies weighs ${n(d)} kilograms. How much do ${k} crates weigh?`,"kilograms"],d*k,`${n(d)} × ${k} = ${n(d*k)}`)}
+      if(v===1){const p=R%6+1+d2(),k=C%6+3;return W([`One life vest costs ${m(p)}. How much do ${k} life vests cost?`],p*k,`${m(p)} × ${k} = ${m(p*k)}`,1)}
+      const a=R%5+1+d1();let b=pk([.2,.3,.4,.6,.7,.8,1.5,2.5,1.2,3.5]);
+      return W([`Each meter of anchor chain weighs ${n(a)} kilograms. How much does ${n(b)} ${unitOf(b,"meter","meters")} of chain weigh?`,"kilograms"],a*b,`${n(a)} × ${n(b)} = ${n(a*b)}`)}
+    case 7:{
+      if(v===0){const k=C%6+3,q=R+ri(6)+d2(),tot=r2(q*k);return W([`The crew splits a ${m(tot)} lunch bill equally among ${k} sailors. How much does each sailor pay?`],q,`${m(tot)} ÷ ${k} = ${m(q)}`,1)}
+      const k=C%7+3,q=R%7+1+d1(),tot=r2(q*k);
+      return W(v===1?[`A ${n(tot)}-kilometer patrol route is split into ${k} equal parts. How long is each part?`,"kilometers"]:[`${n(tot)} liters of fresh water are poured equally into ${k} tanks. How much water goes in each tank?`,"liters"],q,`${n(tot)} ÷ ${k} = ${n(q)}`)}
+    case 8:{
+      if(v===2){const d=pk([1.5,2.5,0.5,1.2,0.8]),q=R%5+2+d1(),tot=r2(q*d);return W([`A patrol boat travels ${n(tot)} kilometers in ${n(d)} ${unitOf(d,"hour","hours")}. How many kilometers does it travel in one hour?`,"kilometers"],q,`${n(tot)} ÷ ${n(d)} = ${n(q)}`)}
+      const d=pk([.2,.3,.4,.6,.8,.25,.75,1.5,1.2]),q=nz(R+ri(10)+4),tot=r2(q*d);
+      return W(v===0?[`A diver has ${n(tot)} meters of rope. She cuts it into pieces that are each ${n(d)} ${unitOf(d,"meter","meters")} long. How many pieces does she get?`,"pieces"]:[`Each scoop holds ${n(d)} ${unitOf(d,"kilogram","kilograms")} of fish food. How many scoops are in a ${n(tot)}-kilogram bag?`,"scoops"],q,`${n(tot)} ÷ ${n(d)} = ${q}`)}
+    case 9:{const A=nf(R*17+ri(9)+21),B=nf(C*14+ri(9)+15);
+      if(v<2)return E([`The crew caught ${A} fish in the morning and ${B} fish in the afternoon. About how many fish did they catch in all?`,"fish"],A+B,r10(A)+r10(B),10,`${A} + ${B} ≈ ${r10(A)} + ${r10(B)} = ${r10(A)+r10(B)}`);
+      const hi=nf(Math.max(A,B)+13),lo=Math.min(A,B);return E([`A whale swam ${hi} miles and a shark swam ${lo} miles. About how many more miles did the whale swim than the shark?`,"miles"],hi-lo,r10(hi)-r10(lo),10,`${hi} − ${lo} ≈ ${r10(hi)} − ${r10(lo)} = ${r10(hi)-r10(lo)}`)}
+    default:{
+      if(v===0){const p=R+pk(cents),q=C+pk(cents),s=Math.round(p)+Math.round(q);return E([`A sailor buys goggles for ${m(p)} and flippers for ${m(q)}. About how much does she spend?`],p+q,s,1,`${m(p)} + ${m(q)} ≈ $${Math.round(p)} + $${Math.round(q)} = $${s}`,1)}
+      if(v===1){const A=nf(R*6+ri(9)+12),K=C%7+3;return E([`Each ship in a convoy carries ${A} crates. About how many crates do ${K} ships carry?`,"crates"],A*K,r10(A)*K,10,`${A} × ${K} ≈ ${r10(A)} × ${K} = ${r10(A)*K}`)}
+      const L1=R+3+(C%9+1)/10,L2=C+2+(R%9+1)/10,s=Math.round(L1)+Math.round(L2);return E([`The navy needs ${n(L1)} meters of rope for one ship and ${n(L2)} meters for another ship. About how many meters of rope does it need?`,"meters"],L1+L2,s,1,`${n(L1)} + ${n(L2)} ≈ ${Math.round(L1)} + ${Math.round(L2)} = ${s}`)}
+  }
+}
+function submitWord(){
+  if(wv===""||wv===".")return;
+  const {r,c}=pending,g=parseFloat(wv);S.tries++;S.started=true;
+  const {ok,msg}=checkAns(wp,g);charge(ok);
+  if(ok){S.right++;closeQ();return L?liveFire(r,c):cpuFire("me",r,c)}
+  if(!S.practice.includes(wp.eq))S.practice.push(wp.eq);addDrill({...wp});
+  $("qWrongTxt").textContent=msg+" Your missile misfired!";
+  $("qAsk").hidden=true;$("qWrong").hidden=false;$("qGo").focus();render();
+  stamp("MISFIRE!",wp.eq,"misfire");
+}
+function setQ(mode){qmode=mode;store.set("localStorage","ffQ",mode);$("cFacts").setAttribute("aria-pressed",mode==="facts");$("cWord").setAttribute("aria-pressed",mode==="word")}
+$("cFacts").onclick=()=>setQ("facts");$("cWord").onclick=()=>setQ("word");setQ(qmode);
+$("wpFire").onclick=()=>key("go");
+$("wpSpeak").onclick=()=>wp&&speak(wp.t);
+const KEYS=["1","2","3","4","5","6","7","8","9","⌫","0","go"],WKEYS=["1","2","3","4","5","6","7","8","9",".","0","⌫"];
+function setPad(w){$("pad").innerHTML=(w?WKEYS:KEYS).map(k=>`<button data-k="${k}"${k==="go"?' class="go" id="goKey"':""} aria-label="${k==="⌫"?"Delete":k==="go"?"Next":k==="."?"Decimal point":k}">${k==="go"?"Next":k}</button>`).join("")}
+setPad(false);
+const boxes=[...document.querySelectorAll(".eq .box")];
+function showEq(){
+  if(qmode==="word"){$("wpAns").textContent=wv;return}
+  boxes.forEach((b,i)=>{b.textContent=vals[i];b.classList.toggle("on",i===idx)});
+  const g=$("goKey"),last=vals.every(v=>v!=="");g.textContent=last||idx===2?"Fire":"Next";g.setAttribute("aria-label",g.textContent);
+}
+function openQ(r,c){
+  pending={r,c};vals=["","",""];idx=0;
+  const w=qmode==="word";$("eqRow").hidden=w;$("wpBox").hidden=!w;$("wpFire").hidden=!w;setPad(w);
+  $("qLead").textContent=w?"Target locked. Solve the word problem to fire!":"Target locked. Write the equation, then solve it!";
+  if(w){wp=makeWP(r,c);wv="";$("wpText").textContent=wp.t;$("wpPre").textContent=wp.pre;$("wpUnit").textContent=wp.unit;$("wpSpeak").hidden=!canSpeak}
+  $("qTarget").innerHTML=`Row <b>${fv(r)}</b>, Column <b>${fv(c)}</b>`;
+  $("qAsk").hidden=false;$("qWrong").hidden=true;$("qVeil").hidden=false;showEq();render();hl(r,c);
+  $("pad").querySelector("button").focus();
+}
+function closeQ(){hush();$("qVeil").hidden=true;pending=null;hl();render()}
+function key(k){
+  if(!pending||!$("qWrong").hidden)return;
+  if(qmode==="word"){
+    if(k==="⌫")wv=wv.slice(0,-1);else if(k==="go")return submitWord();
+    else if(k==="."){if(!wv.includes("."))wv+=wv?".":"0."}else if(wv.replace(".","").length<7)wv+=k;
+    return showEq();
+  }
+  if(k==="⌫"){if(vals[idx]==="")idx=Math.max(0,idx-1);else vals[idx]=vals[idx].slice(0,-1)}
+  else if(k==="go"){
+    const empty=vals.findIndex(v=>v==="");
+    if(empty===-1)return submit();
+    if(vals[idx]!==""&&idx<2)idx++;else idx=empty;
+  }
+  else if(vals[idx].length<(idx===2?3:2))vals[idx]+=k;
+  showEq();
+}
+boxes.forEach(b=>b.onclick=()=>{idx=+b.dataset.i;showEq()});
+function submit(){
+  const {r,c}=pending,R=fv(r),C=fv(c),ans=R*C,[a,b,p]=vals.map(Number);S.tries++;S.started=true;
+  const eqOk=a===R&&b===C;
+  charge(eqOk&&p===ans);
+  if(eqOk&&p===ans){S.right++;closeQ();return L?liveFire(r,c):cpuFire("me",r,c)}
+  const f=`${R} × ${C} = ${ans}`;if(!S.practice.includes(f))S.practice.push(f);addDrill({fact:1,t:`${R} × ${C} = ?`,a:ans,eq:f,pre:"",unit:""});
+  $("qWrongTxt").textContent=eqOk?`Good equation, but ${f}. Your missile misfired!`:`Row first, then column: the equation is ${R} × ${C}, and ${f}. Your missile misfired!`;
+  $("qAsk").hidden=true;$("qWrong").hidden=false;$("qGo").focus();render();
+  stamp("MISFIRE!",f,"misfire");
+}
+$("pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)key(b.dataset.k)});
+$("qCancel").onclick=closeQ;
+$("qGo").onclick=()=>{closeQ();if(L)liveJam();else cpuTurn()};
+addEventListener("keydown",e=>{
+  if(!$("drVeil").hidden){if(/^[0-9]$/.test(e.key)||e.key===".")dkey(e.key);else if(e.key==="Backspace")dkey("⌫");else if(e.key==="Enter"){e.preventDefault();dkey("go")}return}
+  if($("qVeil").hidden)return;
+  if(!$("qWrong").hidden){if(e.key==="Enter"){e.preventDefault();$("qGo").click()}return}
+  if(/^[0-9]$/.test(e.key))key(e.key);
+  else if(e.key==="."&&qmode==="word")key(".");
+  else if(e.key==="Backspace")key("⌫");
+  else if(["Enter","=","x","X","*"," "].includes(e.key)){e.preventDefault();key("go")}
+  else if(e.key==="Escape")closeQ();
+});
+
+/* ---------- board interaction ---------- */
+const foe=$("foeBoard");
+function hl(r,c){
+  foe.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));
+  if(r==null)return;foe.querySelectorAll(".rows span")[r].classList.add("on");foe.querySelectorAll(".cols span")[c].classList.add("on");
+}
+foe.addEventListener("click",e=>{
+  const b=e.target.closest(".cell");if(!b||S.over)return;
+  if(S.setup)return say(`Deploy your fleet first: place all ${SHIPS.length} ships and press Ready.`,true);
+  if(L&&(!L.G||L.G.status!=="playing"))return say("Waiting for your opponent to join.");
+  if(busy||S.turn!=="me")return say(L?"Hold on, it's your opponent's turn!":"Hold on, the enemy is firing!",true);
+  const r=+b.dataset.r,c=+b.dataset.c;
+  if(arming)return scan(r,c);
+  if(S.foe.shots[r+","+c])return say(`You already fired at row ${fv(r)}, column ${fv(c)}. Pick a new square.`);
+  openQ(r,c);
+});
+foe.addEventListener("mouseover",e=>{
+  if(pending)return;const b=e.target.closest(".cell");b?hl(+b.dataset.r,+b.dataset.c):hl();
+  foe.querySelectorAll(".scanprev").forEach(x=>x.classList.remove("scanprev"));
+  if(arming&&b){const r=+b.dataset.r,c=+b.dataset.c;for(let x=r-1;x<=r+1;x++)for(let y=c-1;y<=c+1;y++){const el=x>=0&&y>=0&&x<N&&y<N&&cellEl("foe",x,y);if(el)el.classList.add("scanprev")}}
+});
+foe.addEventListener("mouseleave",()=>{if(!pending)hl()});
+/* ---------- deploy your fleet ---------- */
+const DIRS=[[0,1],[1,0],[0,-1],[-1,0]];
+function occupied(r,c){return S.me.ships.some(s=>s.cells.some(([a,b])=>a===r&&b===c))}
+function cands(a){const l=SHIPS[sel][1],out=[];for(const [dr,dc] of DIRS){const cells=[];for(let i=0;i<l;i++)cells.push([a[0]+dr*i,a[1]+dc*i]);if(cells.every(([x,y])=>x>=0&&y>=0&&x<N&&y<N&&!occupied(x,y)))out.push(cells)}return out}
+function setupCls(r,c){if(!S.setup)return"";if(anchor&&anchor[0]===r&&anchor[1]===c)return" anchor";let k="";for(const cs of candCache){const i=cs.findIndex(([a,b])=>a===r&&b===c);if(i===cs.length-1)return" cand";if(i>0)k=" path"}return k}
+function nextSel(){const i=SHIPS.findIndex(([n])=>!S.me.ships.some(s=>s.n===n));return i<0?null:i}
+const pickUp=name=>{S.me.ships=S.me.ships.filter(s=>s.n!==name)};
+function renderDeploy(){
+  document.body.classList.toggle("setup",!!S.setup);$("deploy").hidden=!S.setup;if(!S.setup)return;
+  $("dpShips").innerHTML=SHIPS.map(([n,l],i)=>{const done=S.me.ships.some(s=>s.n===n);return `<button class="dpship${done?" done":""}" data-i="${i}" aria-pressed="${sel===i}"><span>${n}</span><span class="pips">${"<i></i>".repeat(l)}</span><small>${sel===i?(anchor?"Tap where it ends":"Tap its first square"):done?"Placed":"Not placed"}</small></button>`}).join("");
+  $("dpReady").disabled=S.me.ships.length<SHIPS.length;$("dpReady").textContent=wantLive?"Ready, find an opponent":"Ready for battle";
+}
+$("dpShips").addEventListener("click",e=>{const b=e.target.closest(".dpship");if(!b)return;sel=+b.dataset.i;anchor=null;pickUp(SHIPS[sel][0]);render();say(`Placing your ${SHIPS[sel][0]} (${SHIPS[sel][1]} squares). Tap its first square on your board.`)});
+$("meBoard").addEventListener("click",e=>{
+  const b=e.target.closest(".cell");if(!b||!S.setup)return;
+  const r=+b.dataset.r,c=+b.dataset.c;
+  if(anchor){
+    const fit=candCache.find(cs=>{const [x,y]=cs[cs.length-1];return x===r&&y===c});
+    if(fit){const placed=SHIPS[sel][0];S.me.ships.push({n:placed,cells:fit,hits:0});anchor=null;sel=nextSel();render();
+      return say(sel==null?"Fleet deployed! Press Ready when you like your layout.":`${placed} placed! Now place your ${SHIPS[sel][0]} (${SHIPS[sel][1]} squares).`)}
+    if(anchor[0]===r&&anchor[1]===c){anchor=null;render();return say("Pick the first square again.")}
+  }
+  const owner=S.me.ships.find(s=>s.cells.some(([a,x])=>a===r&&x===c));
+  if(owner){pickUp(owner.n);sel=SHIPS.findIndex(([n])=>n===owner.n);anchor=null;render();return say(`Picked up your ${owner.n}. Tap its new first square.`)}
+  if(sel==null)return say("All ships placed. Tap a ship to move it, or press Ready.");
+  anchor=[r,c];
+  if(!cands(anchor).length){anchor=null;render();return say(`Not enough room for the ${SHIPS[sel][0]} there. Try another square.`)}
+  render();say(`Now tap a gold square to choose where your ${SHIPS[sel][0]} ends.`);
+});
+$("dpRandom").onclick=()=>{S.me.ships=place();anchor=null;sel=null;render();say("Ships placed at random. Tap a ship to move it, or press Ready.")};
+$("dpClear").onclick=()=>{S.me.ships=[];anchor=null;sel=0;render();say("Board cleared. Pick a ship, then tap its first square.")};
+$("dpReady").onclick=()=>{if(S.me.ships.length<SHIPS.length)return;S.setup=false;anchor=null;norm(S.me);render();if(wantLive)openLive();else{look("foe");say("Battle stations! Tap a square in enemy waters to fire.")}};
+$("restart").onclick=()=>{if(L)return leaveLive(true);if(busy&&!S.over)return;start({})};
+const setupMsg=()=>say(wantLive?"Live battle: place your ships, then press Ready to find an opponent.":"Deploy your fleet: pick a ship, then tap squares on your board.");
+$("again").onclick=()=>{if(L){leaveLive(false);wantLive=true;render();setupMsg()}else start({})};
+$("mCpu").onclick=()=>{if(L)return leaveLive(true);if(!wantLive)return;wantLive=false;$("liveVeil").hidden=true;render();if(S.setup)setupMsg();else myTurn()};
+$("mLive").onclick=()=>{if(L)return;if(!S.setup)start({});wantLive=true;render();look("me");setupMsg()};
+
+function end(win,why){
+  S.over=win?"win":"lose";busy=false;
+  $("endTitle").textContent=win?"Victory at sea!":"Your fleet sank!";
+  $("endTxt").textContent=(why?why+" ":"")+`You answered ${S.right} of ${S.tries} ${qmode==="word"?"problems":"facts"} correctly.`+(S.practice.length?(qmode==="word"?" Problems to practice:":" Facts to practice:"):" Every answer was perfect!");
+  $("endPractice").innerHTML=S.practice.length?`<div class="practice">${S.practice.map(f=>`<span>${f}</span>`).join("")}</div>`:"";
+  $("again").textContent=L?"New live battle":"Play again";
+  const nd=(S.drill||[]).length;$("drStart").hidden=!nd;$("drStart").textContent=`Repair drill (${nd} to fix)`;$("again").classList.toggle("ghost",!!nd);
+  $("endVeil").hidden=false;say(win?"You sank the whole fleet!":"Your fleet was sunk. Try again!",!win);
+}
+
+/* ---------- live battle ---------- */
+let dbP=null;
+function getDb(){
+  if(!dbP)dbP=Promise.race([(window.claude?.use?window.claude.use("db"):Promise.resolve(null)).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),12000))]);
+  return dbP;
+}
+const token=()=>Math.random().toString(36).slice(2,12);
+function lv(part){["lvChoose","lvWait","lvJoin"].forEach(id=>$(id).hidden=id!==part);$("lvErr").textContent="";$("liveVeil").hidden=false}
+function openLive(){lv("lvChoose")}
+$("lvClose").onclick=()=>$("mCpu").click();
+$("lvBack").onclick=()=>lv("lvChoose");
+const NOLIVE="Live battles can't connect here. Open this game from its claude.ai link while signed in, and ask your teacher for Contributor access.";
+
+$("lvHost").onclick=async()=>{
+  $("lvErr").textContent="Connecting…";
+  const db=await getDb();if(!db)return $("lvErr").textContent=NOLIVE;
+  try{
+    for(let t=0;t<15;t++){
+      const a=PICS[rand(PICS.length)][0];let b;do b=PICS[rand(PICS.length)][0];while(b===a);
+      const code=a+"-"+b,ref=db.doc("matches/"+code);
+      const got=await ref.acquire({holder:token(),ttlMs:4000});if(!got.acquired)continue;
+      const snap=await ref.get(),d=snap.exists?snap.data():null;
+      if(d&&d.status!=="over"&&Date.now()-(d.created||0)<3*3600e3)continue;
+      const me={token:token(),color,ships:S.me.ships.map(s=>({n:s.n,cells:s.cells})),shots:{}};
+      await ref.set({code,quick,created:Date.now(),status:"waiting",turn:"p1",seq:0,last:null,p1:me,p2:null,winner:null});
+      return connect(db,code,"p1",me.token,true);
+    }
+    $("lvErr").textContent="Lots of battles are running right now. Try again in a moment.";
+  }catch(e){$("lvErr").textContent="Couldn't start a battle. "+(e&&e.code==="invalid_argument"?"You may need Contributor access from your teacher.":"Check your connection and try again.")}
+};
+let pick=[];
+function drawJoin(){
+  $("joinSlots").innerHTML=[0,1].map(i=>`<button class="slot${pick[i]?" full":""}" data-i="${i}" aria-label="${pick[i]?"Remove "+picName(pick[i]):(i?"Second":"First")+" picture"}"><em>${i+1}</em>${pick[i]?picSvg(pick[i])+picName(pick[i]):(i?"2nd":"1st")+" picture"}</button>`).join('<span class="arrow" aria-hidden="true">→</span>');
+  $("lvJoinGo").disabled=pick.length<2;
+}
+$("pics").innerHTML=PICS.map(p=>`<button class="pic" data-id="${p[0]}">${picSvg(p[0])}${p[1]}</button>`).join("");
+$("pics").addEventListener("click",e=>{const b=e.target.closest(".pic");if(!b)return;if(pick.length<2&&!pick.includes(b.dataset.id))pick.push(b.dataset.id);else if(pick.length===2)pick=[pick[0],b.dataset.id];drawJoin()});
+$("joinSlots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b)return;pick=pick.slice(0,+b.dataset.i);drawJoin()});
+$("lvJoinBtn").onclick=()=>{pick=[];drawJoin();lv("lvJoin")};
+$("lvJoinGo").onclick=async()=>{
+  const code=pick.join("-");$("lvErr").textContent="Looking for that battle…";
+  const db=await getDb();if(!db)return $("lvErr").textContent=NOLIVE;
+  try{
+    const ref=db.doc("matches/"+code);
+    const got=await ref.acquire({holder:token(),ttlMs:4000});
+    const snap=await ref.get(),d=snap.exists?snap.data():null;
+    if(!got.acquired||!d||d.status!=="waiting"||d.p2)return $("lvErr").textContent="No open battle with those pictures. Check the order with your opponent!";
+    if(!!d.quick!==quick)return $("lvErr").textContent=`That battle is a ${d.quick?"Quick mission":"Full battle"}. Go Home, choose ${d.quick?"Quick mission":"Full battle"}, and place your ships again.`;
+    const me={token:token(),color,ships:S.me.ships.map(s=>({n:s.n,cells:s.cells})),shots:{}};
+    await ref.update({p2:me,status:"playing"});
+    connect(db,code,"p2",me.token,false);
+  }catch(e){$("lvErr").textContent="Couldn't join. "+(e&&e.code==="invalid_argument"?"You may need Contributor access from your teacher.":"Check your connection and try again.")}
+};
+$("lvCancel").onclick=()=>leaveLive(true);
+
+function connect(db,code,role,tok,host){
+  const [a,b]=code.split("-");
+  L={db,code,role,opp:role==="p1"?"p2":"p1",token:tok,ref:db.doc("matches/"+code),G:null,seen:0,queue:[],pumping:false};
+  store.set("sessionStorage","ffLive",{code,role,token:tok});
+  const keep=S.me.ships;S={streak:0,sonar:0,scans:[],drill:[],me:{ships:keep.map(s=>({...s,hits:0})),shots:{}},foe:{ships:[],shots:{}},turn:"foe",started:false,right:0,tries:0,practice:[],over:null,ai:[]};
+  $("codeShow").innerHTML=picSvg(a)+picSvg(b);$("codeShow").hidden=false;$("codeShow").title="Battle code: "+picName(a)+", then "+picName(b);
+  $("hostCode").innerHTML=[a,b].map((p,i)=>`<div class="slot full"><em>${i+1}</em>${picSvg(p)}${picName(p)}</div>`).join('<span class="arrow" aria-hidden="true">→</span>');
+  showGame();if(host)lv("lvWait");else $("liveVeil").hidden=true;
+  say(host?"Waiting for your opponent to join…":"Joining…");render();
+  L.timer=setTimeout(()=>{if(L&&!L.G)say("Can't reach the battle yet. Check your connection.",true)},10000);
+  L.unsub=L.ref.onSnapshot(snap=>{if(!L)return;clearTimeout(L.timer);L.queue.push(snap.exists?JSON.parse(JSON.stringify(snap.data())):null);pump()},()=>{say("Lost connection to the battle.",true)});
+}
+async function pump(){if(!L||L.pumping)return;L.pumping=true;while(L&&L.queue.length)await applyG(L.queue.shift());if(L)L.pumping=false}
+async function applyG(G){
+  if(!G){if(L.G){leaveLive(false);say("That battle has ended.")}return}
+  const me=G[L.role],op=G[L.opp];
+  if(!me||me.token!==L.token){leaveLive(false);return say("This battle belongs to someone else.",true)}
+  const first=!L.G||L.G.status==="waiting";L.G=G;
+  if(G.status==="waiting"){render();return}
+  if(first&&op){
+    S.foe={ships:op.ships.map(s=>({n:s.n,cells:s.cells,hits:0})),shots:{},color:op.color};
+    $("liveVeil").hidden=true;
+    say(G.turn===L.role?"Battle on! You fire first. Tap a square.":"Battle on! Your opponent fires first.",G.turn!==L.role);
+    if(G.turn===L.role)look("foe");
+  }
+  const last=G.last;let turnMsg="Your turn. Tap a square in your opponent's waters.";
+  if(last&&last.seq>L.seen){
+    L.seen=last.seq;
+    if(last.by===L.opp&&last.left){S.foe.shots={...(op.shots||{})};norm(S.foe);render();return end(true,"Your opponent left the battle.")}
+    if(last.by===L.opp&&last.jam)turnMsg="Your opponent's missile misfired! Your turn.";
+    else if(last.by===L.opp&&!S.me.shots[last.r+","+last.c]){
+      busy=true;look("me");await wait(narrow()?500:0);
+      const p=await fly("me",last.r,last.c,(COLORS[op.color]||COLORS[0])[1]);strike("me",last.r,last.c,p);await wait(1100);
+    }
+  }
+  S.me.shots={...(me.shots||{})};S.foe.shots={...(op?.shots||{})};norm(S.me);norm(S.foe);
+  S.turn=G.turn===L.role?"me":"foe";busy=false;render();
+  if(G.status==="over"){if(!S.over)end(G.winner===L.role,G.winner===L.role?"":"");return}
+  if(S.turn==="me"&&last&&last.by===L.opp){look("foe");say(turnMsg)}
+}
+async function send(data){try{await L.ref.update(data)}catch(e){say("Couldn't send your move. Check your connection.",true)}}
+async function liveFire(r,c){
+  busy=true;const p=await fly("foe",r,c,myBody());const at=strike("foe",r,c,p),k=r+","+c,res=at?"hit":"miss";
+  const won=S.foe.ships.every(sunk),seq=(L.G.seq||0)+1;L.seen=seq;S.turn="foe";
+  await send({[L.opp]:{shots:{[k]:res}},turn:L.opp,seq,last:{by:L.role,r,c,res,seq},status:won?"over":"playing",winner:won?L.role:null});
+  busy=false;
+  if(won){await wait(900);return end(true)}
+  await wait(1100);say("Your opponent's turn. Defend your fleet!",true);
+}
+async function liveJam(){
+  const seq=(L.G.seq||0)+1;L.seen=seq;S.turn="foe";render();say("Your missile misfired! Your opponent's turn.",true);
+  await send({turn:L.opp,seq,last:{by:L.role,jam:true,seq}});
+}
+function leaveLive(tell){
+  if(!L)return;const l=L;L=null;clearTimeout(l.timer);l.unsub&&l.unsub();store.set("sessionStorage","ffLive",null);
+  if(tell&&l.G){
+    const seq=(l.G.seq||0)+1;
+    if(l.G.status==="waiting")l.ref.update({status:"over"}).catch(()=>{});
+    else if(l.G.status==="playing")l.ref.update({status:"over",winner:l.opp,seq,last:{by:l.role,left:true,seq}}).catch(()=>{});
+  }else if(tell&&!l.G)l.ref.update({status:"over"}).catch(()=>{});
+  $("codeShow").hidden=true;$("liveVeil").hidden=true;wantLive=false;start({});
+}
+async function resume(){
+  const s=store.get("sessionStorage","ffLive");if(!s)return;
+  const db=await getDb();if(!db||L)return;
+  try{const d=(await db.doc("matches/"+s.code).get()).data();
+    if(d&&d.status!=="over"&&d[s.role]&&d[s.role].token===s.token){setLen(!!d.quick);build("foe");build("me");S.me.ships=d[s.role].ships.map(x=>({...x,hits:0}));connect(db,s.code,s.role,s.token,d.status==="waiting")}
+    else store.set("sessionStorage","ffLive",null);
+  }catch(e){}
+}
+
+/* ---------- ocean scene + home ---------- */
+const SUB='<svg viewBox="0 -14 210 84"><path d="M22 42c0-13 32-22 84-22h42c28 0 50 9 50 22s-22 22-50 22H66c-26 0-44-9-44-22z" fill="#3a4640"/><path d="M40 52c40 9 110 9 150 0" stroke="#5d6b63" stroke-width="3" fill="none" opacity=".6"/><path d="M96 21l7-17h36l7 17z" fill="#2f3a34"/><path d="M122 4V-10h12" stroke="#2f3a34" stroke-width="3.5" fill="none"/><path d="M22 42 8 28v28z" fill="#262f2a"/><g fill="#39ff88"><circle cx="74" cy="40" r="4.5"/><circle cx="100" cy="40" r="4.5"/><circle cx="126" cy="40" r="4.5"/><circle cx="152" cy="40" r="4.5"/></g></svg>';
+const WHALE='<svg viewBox="0 0 230 90"><path d="M34 46C44 22 114 14 164 24c32 6 56 20 56 31-10 15-62 23-112 19C64 71 42 61 34 46z" fill="#1d3a26"/><path d="M60 62c50 12 110 10 150-4" stroke="#4f7a5c" stroke-width="2" fill="none" opacity=".5"/><path d="M36 47 8 24l8 23-8 24z" fill="#1d3a26"/><path d="M128 66l-22 20 34-14z" fill="#173020"/><circle cx="194" cy="44" r="3" fill="#000000"/></svg>';
+const SHARK='<svg viewBox="0 0 200 80"><path d="M20 44c30-14 100-22 150-10 12 3 22 8 26 12-8 6-28 10-56 12-40 3-84 0-120-14z" fill="#55605a"/><path d="M96 32l10-24 18 26z" fill="#55605a"/><path d="M22 44 2 22l10 22-10 24z" fill="#55605a"/><path d="M110 56l-10 16 22-14z" fill="#48524c"/><circle cx="172" cy="40" r="2.5" fill="#000000"/><path d="M150 48l6 6M158 47l5 6" stroke="#333b36" stroke-width="2"/></svg>';
+const TURTLE='<svg viewBox="0 0 120 70"><path d="M30 44l-14 16M76 44l14 16" stroke="#5c9a6c" stroke-width="9" stroke-linecap="round"/><path d="M20 44a34 26 0 0 1 68 0z" fill="#2a6b3e"/><path d="M34 28l20 8 20-8M54 36v8" stroke="#1d6b3b" stroke-width="3" fill="none"/><ellipse cx="98" cy="38" rx="12" ry="9" fill="#5c9a6c"/><circle cx="103" cy="35" r="2" fill="#050806"/></svg>';
+const fishG=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0c8-9 22-10 32 0-10 10-24 9-32 0z" fill="${c}"/><path d="M0 0l-10-8v16z" fill="${c}"/><circle cx="24" cy="-2" r="1.8" fill="#050806"/></g>`;
+const SCHOOL=c=>`<svg viewBox="0 0 160 90">${[[20,20,1],[60,12,.8],[100,26,1.1],[40,50,.9],[86,62,1],[124,48,.8]].map(([x,y,s])=>fishG(x,y,s,c)).join("")}</svg>`;
+const JELLY=c=>`<svg viewBox="0 0 60 110"><path d="M4 34a26 26 0 0 1 52 0c-6 5-12 2-17 4-6-3-12-3-18 0-5-2-11 1-17-4z" fill="${c}" opacity=".7"/><path d="M14 38c-4 16 6 26 0 44M24 40c4 18-6 30 2 52M36 40c-4 18 6 30-2 52M46 38c4 16-6 26 0 44" stroke="${c}" stroke-width="2.5" fill="none" opacity=".6"/></svg>`;
+const SHIPI='<path d="M2 50h76l-10 12H14z" fill="#c9d6e0"/><path d="M18 50v-9h12v-7h10v7h14v9z" fill="#9fb2c2"/><path d="M40 34V22M30 41l-14-7" stroke="#9fb2c2" stroke-width="3"/>';
+const VS=`<svg viewBox="0 0 200 80"><g>${SHIPI}</g><g transform="translate(200 0) scale(-1 1)">${SHIPI}</g><text x="100" y="50" text-anchor="middle" font-family="Black Ops One,Verdana" font-size="28" fill="#39ff88">VS</text></svg>`;
+{
+  let h="";
+  h+='<i class="radar"></i><i class="sweep"></i>';
+  [[SUB,260,16,70,"r",.3],[WHALE,340,52,95,"l",.6],[SHARK,210,33,45,"r",.75],[SCHOOL("#39ff88"),160,66,32,"l",.2],[SCHOOL("#9aa59e"),120,24,28,"r",.85],[TURTLE,120,76,55,"l",.45]].forEach(([s,w,t,d,dir,f])=>h+=`<div class="swim ${dir}" style="top:${t}%;width:${w}px;animation-duration:${d}s;animation-delay:-${(d*f).toFixed(1)}s"><div class="flip">${s}</div></div>`);
+  [["#39ff88",9,56,48,.3],["#a7b3ab",74,44,60,.7],["#5fd08a",90,64,52,.1]].forEach(([c,l,w,d,f])=>h+=`<div class="jelly" style="left:${l}%;width:${w}px;animation-duration:${d}s;animation-delay:-${(d*f).toFixed(1)}s">${JELLY(c)}</div>`);
+  for(let i=0;i<16;i++){const d=8+rand(9);h+=`<i class="bub" style="left:${rand(100)}%;width:${4+rand(9)}px;height:auto;aspect-ratio:1;--x:${rand(60)-30}px;animation-duration:${d}s;animation-delay:-${rand(d*10)/10}s"></i>`}
+  [[3,150],[7,210],[11,130],[30,170],[58,140],[77,200],[81,150],[93,230],[97,160]].forEach(([l,ht],i)=>h+=`<div class="kelp" style="left:${l}%;animation-delay:-${i*.7}s"><svg viewBox="0 0 30 200" width="30" height="${ht}" preserveAspectRatio="none"><path d="M15 200C5 170 25 150 15 120S5 70 15 40 22 10 15 0" stroke="${i%2?"#1f7a4d":"#2a8f5a"}" stroke-width="7" fill="none" stroke-linecap="round"/></svg></div>`);
+  h+='<div class="bed"><svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 90V52c60-20 120-8 180 6s110-30 190-22 120 30 210 18 140-34 230-20 130 26 200 14 120-20 190-10V90z" fill="#08100a"/><path d="M0 90V70c80-10 160 6 260 0s200-16 320-4 220 12 330 0 200-6 290 4V90z" fill="#030604"/></svg></div>';
+  $("ocean").innerHTML=h;
+  document.querySelectorAll(".micon").forEach(el=>el.outerHTML=el.dataset.icon==="sub"?SUB:VS);
+}
+function homePart(id){["homeMain","homeModes","homeHow"].forEach(x=>$(x).hidden=x!==id)}
+function showGame(){$("home").hidden=true;$("game").hidden=false;document.body.classList.add("ingame");scrollTo(0,0)}
+function showHome(){run++;hush();if(L)leaveLive(true);["liveVeil","endVeil","qVeil","drVeil"].forEach(x=>$(x).hidden=true);$("game").hidden=true;$("home").hidden=false;document.body.classList.remove("ingame");homePart("homeMain");scrollTo(0,0)}
+$("startBtn").onclick=()=>{homePart("homeModes");$("goSolo").focus()};
+$("howBtn").onclick=()=>homePart("homeHow");
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>homePart("homeMain"));
+$("goSolo").onclick=()=>{wantLive=false;start({});showGame()};
+/* Live battles use claude.ai's database, which SilvaSite doesn't have, so the button only shows where it can connect. */
+$("goLive").hidden=!window.claude?.use;
+$("goLive").onclick=()=>{wantLive=true;start({});showGame()};
+$("lFull").onclick=()=>setLen(false);$("lQuick").onclick=()=>setLen(true);
+$("muteBtn").onclick=()=>setSound(!soundOn);
+$("sonarBtn").onclick=()=>{
+  if(arming){arming=false;render();return say("Sonar put away. Tap a square to fire.")}
+  if(!(S.sonar>0)||S.over||S.setup)return;
+  if(busy||S.turn!=="me"||(L&&(!L.G||L.G.status!=="playing")))return say("Use sonar on your turn.",true);
+  arming=true;render();look("foe");say("Sonar ready! Tap the center of the area you want to scan. It does not use your turn.");
+};
+function scan(r,c){
+  arming=false;S.sonar--;
+  let hit=false;for(let x=r-1;x<=r+1;x++)for(let y=c-1;y<=c+1;y++)if(x>=0&&y>=0&&x<N&&y<N&&shipAt("foe",x,y)&&S.foe.shots[x+","+y]!=="hit")hit=true;
+  (S.scans=S.scans||[]).push({r,c,hit});foe.querySelectorAll(".scanprev").forEach(x=>x.classList.remove("scanprev"));sfx("ping");const p=center(cellEl("foe",r,c));[0,250,500].forEach(d=>setTimeout(()=>add("ping",p),d));
+  const g=run;setTimeout(()=>{if(run!==g)return;render();stamp(hit?"CONTACT!":"ALL CLEAR",hit?"A ship is hiding in this area":"No ships hiding here",hit?"contact":"miss");say(hit?"Contact! A ship is hiding in the glowing area. Your turn: pick a square to fire.":"All clear: no ships in that area. Your turn: pick a square to fire.")},700);
+  render();
+}
+/* ---------- repair drill ---------- */
+let dq=[],dv="",dtotal=0,dcur=null;
+$("drPad").innerHTML=WKEYS.map(k=>`<button data-k="${k}" aria-label="${k==="⌫"?"Delete":k==="."?"Decimal point":k}">${k}</button>`).join("");
+$("drPad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)dkey(b.dataset.k)});
+function dshow(){
+  dcur=dq[0];dv="";$("drAns").textContent="";$("drMsg").textContent="";
+  $("drText").textContent=dcur.t;$("drPre").textContent=dcur.pre||"";$("drUnit").textContent=dcur.unit||"";$("drSpeak").hidden=!canSpeak||!!dcur.fact;
+  const done=dtotal-dq.length;$("drProg").textContent=`Repair ${done+1} of ${dtotal}`;$("drFill").style.width=(done/dtotal*100)+"%";
+}
+function dkey(k){
+  if(!dcur)return;
+  if(k==="⌫")dv=dv.slice(0,-1);else if(k==="go")return dcheck();
+  else if(k==="."){if(!dv.includes("."))dv+=dv?".":"0."}else if(dv.replace(".","").length<7)dv+=k;
+  $("drAns").textContent=dv;
+}
+function dcheck(){
+  if(dv===""||dv===".")return;
+  const {ok,msg}=checkAns(dcur,parseFloat(dv));
+  if(ok){
+    dq.shift();S.drill=S.drill.filter(d=>d.eq!==dcur.eq);hush();
+    if(!dq.length){$("drFill").style.width="100%";dcur=null;$("drVeil").hidden=true;stamp("REPAIRED!","Your whole fleet is fixed","repair");
+      $("drStart").hidden=true;$("again").classList.remove("ghost");$("endPractice").innerHTML='<div class="practice"><span>All repaired!</span></div>';return}
+    stamp("REPAIRED!",dcur.eq,"repair");setTimeout(dshow,700);dcur=null;return;
+  }
+  dq.push(dq.shift());$("drMsg").textContent=msg+" This one moves to the back of the line.";sfx("misfire");dv="";$("drAns").textContent="";
+  if(dq.length>1){dcur=null;setTimeout(dshow,2200)}
+}
+$("drGo").onclick=()=>dkey("go");
+$("drSpeak").onclick=()=>dcur&&speak(dcur.t);
+$("drStart").onclick=()=>{dq=[...(S.drill||[])];dtotal=dq.length;if(!dtotal)return;$("drVeil").hidden=false;dshow();$("drPad").querySelector("button").focus()};
+$("drQuit").onclick=()=>{hush();$("drVeil").hidden=true;dcur=null;const nd=(S.drill||[]).length;$("drStart").textContent=`Repair drill (${nd} to fix)`};
+$("homeBtn").onclick=showHome;
+$("endHome").onclick=showHome;
+
+function start(data){
+  run++;setLen(quick);arming=false;build("foe");build("me");applyColor();
+  if(data&&data.me&&data.foe&&!data.live){S=data;S.turn="me"}else newGame();
+  S.scans=S.scans||[];S.drill=S.drill||[];S.streak=S.streak||0;S.sonar=S.sonar||0;
+  busy=false;pending=null;sel=0;anchor=null;$("qVeil").hidden=true;$("endVeil").hidden=true;render();
+  if(S.over)end(S.over==="win");else if(S.setup)setupMsg();else say("Your turn. Tap a square in enemy waters.");
+}
+window.claude?.hot?.snapshot?.(()=>L?{live:true}:S);
+const boot=d=>{start(d);if(d&&d.me&&d.foe&&!d.live)showGame()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+setSound(soundOn);
+resume();
+}
+</script>
+
+</body></html>

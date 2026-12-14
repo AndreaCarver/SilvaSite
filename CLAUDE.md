@@ -2,12 +2,13 @@
 
 SilvaSite (silvasite.com) is a classroom website built by Andrea, a 5th-grade
 teacher, for their own students. Andrea is the creator, designer, and primary
-user. It currently hosts two apps:
+user. It currently hosts three apps:
 
 | App | Path | What it is |
 |---|---|---|
 | **Missing Work Checklist** | `/` → [index.html](index.html) | Teacher-managed task checklist. Students pick their number and check off missing work; the teacher manages tasks, groups, and a token reward system from an admin view. |
 | **Wings of Time** | `/wings-of-time/` → [wings-of-time/index.html](wings-of-time/index.html) | A dragon-battling game for multiplication fact fluency (times tables 2–12). |
+| **Factor Fleet** | `/factor-fleet/` → [factor-fleet/index.html](factor-fleet/index.html) | Multiplication battleship against the computer, with times facts or word problems. |
 
 There is also a **homepage** at `/home/` → [home/index.html](home/index.html): one
 card per app, plain HTML with no Firebase and no saved data. To add an app, give it
@@ -159,6 +160,17 @@ Progress lives only in each student's browser: `localStorage['dhm_v1']`, the
 There's no debug/unlock-all mode in the shipped game (a `TESTALL` flag was removed
 on purpose). If you need one for testing, keep it out of the final edit or ask
 first.
+
+## Factor Fleet ([factor-fleet/index.html](factor-fleet/index.html))
+
+~1,070 lines, modern JS, no Firebase. It began as a Claude artifact.
+
+- **Live battle is hidden on SilvaSite.** Its code talks to `window.claude`'s
+  database, which only exists on claude.ai, so `goLive` is hidden when that is
+  missing. Turning it on here means porting `getDb()` and the `matches/<code>`
+  calls to Firebase and adding validated rules for Andrea to publish.
+- Only preferences are saved: `ffLen`, `ffSound`, `ffColor`, `ffQ` in
+  `localStorage`. There is no student progress.
 
 ## Missing Work Checklist ([index.html](index.html))
 

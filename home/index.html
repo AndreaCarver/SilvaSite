@@ -8,7 +8,7 @@
 <link rel="icon" type="image/x-icon" href="../Favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Fraunces:wght@700;800&family=MedievalSharp&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=DM+Sans:wght@500;700&family=Fraunces:wght@700;800&family=MedievalSharp&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ground:#ffcf4f;--check:#fac544;--ink:#2d1b4e}
 *{box-sizing:border-box;min-width:0}
@@ -26,7 +26,7 @@ h1{font:800 clamp(2.6rem,8vw,4.2rem)/1 'Fraunces',Georgia,serif;margin:0;display
 h1 svg{flex:none;width:1.25em;height:1.25em}
 header p{font-size:1.15rem;margin:8px 0 24px}
 
-/* Cards share the row evenly and wrap on small screens, so a third app just slots in. */
+/* Cards share the row evenly and wrap on small screens, so a new app just slots in. */
 .apps{display:flex;flex-wrap:wrap;gap:24px;list-style:none;margin:0;padding:0}
 .apps li{flex:1 1 320px;display:flex}
 .app{
@@ -49,6 +49,9 @@ h2{font:700 1.85rem/1.1 'Fraunces',Georgia,serif;margin:0}
 .wings{background:#2a1f6b;color:#fff}
 .wings h2{font-family:'MedievalSharp','Palatino Linotype',Georgia,serif;font-size:2.1rem;color:#ffd23f}
 .wings .go{background:#ffd23f;color:#1b1442}
+.fleet{background:#07140b;color:#e2f5e8}
+.fleet h2{font-family:'Black Ops One',Verdana,sans-serif;font-weight:400;color:#39ff88}
+.fleet .go{background:#39ff88;color:#02140a}
 @media (prefers-reduced-motion:reduce){.app{transition:none}.app:hover,.app:active{transform:none}}
 </style>
 </head>
@@ -160,6 +163,41 @@ h2{font:700 1.85rem/1.1 'Fraunces',Georgia,serif;margin:0}
     <span class="info">
       <h2>Wings of Time</h2>
       <p>Battle dragons with your multiplication facts.</p>
+      <span class="go">Play</span>
+    </span>
+  </a></li>
+
+  <!-- Factor Fleet: multiplication battleship against the computer. -->
+  <li><a class="app fleet" href="../factor-fleet/">
+    <svg viewBox="0 0 480 300" aria-hidden="true">
+      <defs><radialGradient id="deep"><stop offset="0" stop-color="#1d6b3a"/><stop offset="1" stop-color="#0a2a15"/></radialGradient></defs>
+      <rect x="-400" width="1280" height="300" fill="#0a2a15"/>
+      <ellipse cx="240" cy="140" rx="420" ry="240" fill="url(#deep)"/>
+      <!-- sonar rings -->
+      <g fill="none" stroke="#39ff88" stroke-width="2" opacity=".35"><circle cx="196" cy="186" r="90"/><circle cx="196" cy="186" r="150"/><circle cx="196" cy="186" r="215"/><circle cx="196" cy="186" r="290"/><circle cx="196" cy="186" r="375"/></g>
+      <path d="M-400 262Q-200 236 0 256T260 252T520 258T880 250V300H-400z" fill="#04120a"/>
+      <g fill="none" stroke="#2a8f5a" stroke-width="7" stroke-linecap="round"><path d="M34 282c-10-22 10-34 0-56s8-32 0-50M446 282c-10-18 10-30 0-48s8-24 0-40M420 284c-7-12 7-20 0-32"/></g>
+      <!-- the submarine from the game's title screen, in a lighter steel -->
+      <g transform="translate(40 126) scale(1.45)">
+        <path d="M96 21l7-17h36l7 17z" fill="#8fa39a"/><path d="M122 4v-14h12" stroke="#8fa39a" stroke-width="4" fill="none"/>
+        <path d="M22 42 4 26v32z" fill="#6f837a"/>
+        <path d="M22 42c0-13 32-22 84-22h42c28 0 50 9 50 22s-22 22-50 22H66c-26 0-44-9-44-22z" fill="#c9d6e0"/>
+        <path d="M22 42c0 13 18 22 44 22h82c28 0 50-9 50-22-30 12-146 12-176 0z" fill="#9fb2c2"/>
+        <g fill="#39ff88" stroke="#0a2a15" stroke-width="2.5"><circle cx="74" cy="39" r="6"/><circle cx="100" cy="39" r="6"/><circle cx="126" cy="39" r="6"/><circle cx="152" cy="39" r="6"/></g>
+      </g>
+      <!-- missile on its way to the target square -->
+      <path d="M236 110Q262 58 304 62" fill="none" stroke="#e2f5e8" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13"/>
+      <g transform="translate(312 62) rotate(8)"><path d="M0 0-13-6v12z" fill="#ffb13b"/><path d="M4-7-4-13v8zM4 7l-8 6V5z" fill="#ff5a2e"/><path d="M0-6h26v12H0z" fill="#e2f5e8"/><path d="M26-6q16 6 0 12z" fill="#ff5a2e"/></g>
+      <g transform="translate(368 30)">
+        <rect width="86" height="86" rx="12" fill="#04120a" stroke="#39ff88" stroke-width="5"/>
+        <path d="M43-12v18M43 80v18M-12 43H6M80 43h18" stroke="#39ff88" stroke-width="5" stroke-linecap="round"/>
+        <text x="43" y="54" text-anchor="middle" font-family="'Black Ops One',Verdana,sans-serif" font-size="30" fill="#fff">7×8</text>
+      </g>
+      <g fill="none" stroke="#9cffc4" stroke-width="2.5"><circle cx="76" cy="92" r="8"/><circle cx="98" cy="62" r="5"/><circle cx="70" cy="38" r="6"/></g>
+    </svg>
+    <span class="info">
+      <h2>Factor Fleet</h2>
+      <p>Solve times facts to sink the enemy fleet.</p>
       <span class="go">Play</span>
     </span>
   </a></li>
