@@ -436,6 +436,7 @@ const FULL=[["Aircraft Carrier",5],["Battleship",4],["Submarine",3],["Destroyer"
 let N=12,OFF=0,SHIPS=FULL;
 const fv=i=>i+1+OFF;
 const COLORS=[["Steel","#d4dde5","#7b8894"],["Red","#ff8a7a","#b3261e"],["Orange","#ffb067","#c4621a"],["Gold","#ffe27a","#b88a0c"],["Green","#8de39a","#2f8a45"],["Teal","#7fe3df","#1c8c8a"],["Purple","#c9aaff","#6a3fc0"],["Pink","#ffb0d6","#c2407e"]];
+/* The live battle join pictures. Their order is the code alphabet, so never reorder. */
 const PICS=[
 ["anchor","Anchor",'<circle cx="24" cy="9" r="4" fill="none" stroke="#39ff88" stroke-width="3"/><path d="M24 13v27M15 20h18M9 29c2 8 9 11 15 11s13-3 15-11" fill="none" stroke="#39ff88" stroke-width="3.5" stroke-linecap="round"/>'],
 ["fish","Fish",'<path d="M6 24c6-9 18-11 28 0-10 11-22 9-28 0z" fill="#ff8a3d"/><path d="M33 24l10-8v16z" fill="#ff8a3d"/><circle cx="14" cy="22" r="2" fill="#050806"/>'],
@@ -794,7 +795,7 @@ function hl(r,c){
 foe.addEventListener("click",e=>{
   const b=e.target.closest(".cell");if(!b||S.over)return;
   if(S.setup)return say(`Deploy your fleet first: place all ${SHIPS.length} ships and press Ready.`,true);
-  if(L&&(!L.G||L.G.status!=="playing"))return say("Waiting for your opponent to join.");
+  if(L&&(!L.G||L.G.st!=="play"))return say("Waiting for your opponent to join.");
   if(busy||S.turn!=="me")return say(L?"Hold on, it's your opponent's turn!":"Hold on, the enemy is firing!",true);
   const r=+b.dataset.r,c=+b.dataset.c;
   if(arming)return scan(r,c);
@@ -846,7 +847,7 @@ $("mCpu").onclick=()=>{if(L)return leaveLive(true);if(!wantLive)return;wantLive=
 $("mLive").onclick=()=>{if(L)return;if(!S.setup)start({});wantLive=true;render();look("me");setupMsg()};
 
 function end(win,why){
-  S.over=win?"win":"lose";busy=false;
+  S.over=win?"win":"lose";busy=false;if(L)unplug(L);
   $("endTitle").textContent=win?"Victory at sea!":"Your fleet sank!";
   $("endTxt").textContent=(why?why+" ":"")+`You answered ${S.right} of ${S.tries} ${qmode==="word"?"problems":"facts"} correctly.`+(S.practice.length?(qmode==="word"?" Problems to practice:":" Facts to practice:"):" Every answer was perfect!");
   $("endPractice").innerHTML=S.practice.length?`<div class="practice">${S.practice.map(f=>`<span>${f}</span>`).join("")}</div>`:"";
@@ -855,35 +856,71 @@ function end(win,why){
   $("endVeil").hidden=false;say(win?"You sank the whole fleet!":"Your fleet was sunk. Try again!",!win);
 }
 
+/* ---------- live battle: transport (the only code that talks to Firebase) ---------- */
+/* A battle lives at fleet/<code>, where the code is two picture letters (a..i, from PICS). Nothing about the
+   student is sent: only ship color, ship spots, and shots. Every field is checked in database.rules.json:
+   id random battle number, t last active, q quick mission, st wait/play/end, tn whose turn, wn winner,
+   p1 and p2 {cl color, s ship spots, on connected, h squares fired at}, l last move {k count, by, a, x}. */
+const FB={apiKey:"AIzaSyA186ewqmPCtScIZ1FDZucb-BwT7LLnZaI",authDomain:"silvasite-4be9b.firebaseapp.com",databaseURL:"https://silvasite-4be9b-default-rtdb.firebaseio.com",projectId:"silvasite-4be9b",storageBucket:"silvasite-4be9b.firebasestorage.app",messagingSenderId:"950305667080",appId:"1:950305667080:web:d0764b6407344ec31ef9bd"};
+const SDK="https://www.gstatic.com/firebasejs/10.12.0/",STALE=15*60*1000;
+const slow=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error("slow")),15000))]);
+const net=(()=>{
+  let db=null,off=0,loading=null;
+  const script=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=SDK+src;s.onload=ok;s.onerror=()=>{s.remove();no(Error("offline"))};document.head.appendChild(s)});
+  const ref=(code,sub)=>db.ref("fleet/"+code+(sub?"/"+sub:""));
+  async function load(){
+    if(!window.firebase?.initializeApp)await script("firebase-app-compat.js");
+    if(!window.firebase.database)await script("firebase-database-compat.js");
+    if(!db){db=firebase.initializeApp(FB,"factorFleet").database();db.ref(".info/serverTimeOffset").on("value",s=>{off=+s.val()||0})}
+  }
+  return {
+    /* loads the SDK the first time a live battle needs it */
+    ready(){return loading=loading||slow(load()).catch(e=>{loading=null;throw e})},
+    clock:()=>Date.now()+off,
+    stamp:()=>firebase.database.ServerValue.TIMESTAMP,
+    /* fn(room or null) returns the new room, or undefined to leave it alone */
+    tx:(code,fn)=>ref(code).transaction(fn,undefined,false).then(r=>({ok:r.committed,room:r.snapshot?r.snapshot.val():null})),
+    get:code=>ref(code).once("value").then(s=>s.val()),
+    send:(code,upd)=>ref(code).update(upd),
+    remove:code=>ref(code).remove().catch(()=>{}),
+    watch(code,cb,lost){const r=ref(code),h=r.on("value",s=>cb(s.val()),lost);return ()=>r.off("value",h)},
+    online(cb){const r=db.ref(".info/connected"),h=r.on("value",s=>cb(!!s.val()));return ()=>r.off("value",h)},
+    /* what the server does if this device drops: close the room, or mark this player as away */
+    onDrop(code,sub){const o=ref(code).onDisconnect();o.cancel().catch(()=>{});(sub?ref(code,sub).onDisconnect().set(false):o.remove()).catch(()=>{})},
+    cancelDrop:code=>{ref(code).onDisconnect().cancel().catch(()=>{})}
+  };
+})();
+
 /* ---------- live battle ---------- */
-let dbP=null;
-function getDb(){
-  if(!dbP)dbP=Promise.race([(window.claude?.use?window.claude.use("db"):Promise.resolve(null)).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),12000))]);
-  return dbP;
+const LET="abcdefghijkl",sq=(r,c)=>LET[r]+LET[c],unsq=x=>[LET.indexOf(x[0]),LET.indexOf(x[1])];
+/* ships travel as 3 letters each, in fleet order: top-left row, column, then h or v */
+function packShips(){return SHIPS.map(([n])=>{const c=S.me.ships.find(s=>s.n===n).cells;return sq(Math.min(...c.map(x=>x[0])),Math.min(...c.map(x=>x[1])))+(c[0][0]===c[1][0]?"h":"v")}).join("")}
+function unpackShips(str){
+  if(typeof str!=="string"||str.length!==SHIPS.length*3)return null;
+  const out=SHIPS.map(([n,l],i)=>{const [r,c]=unsq(str.slice(i*3)),h=str[i*3+2]==="h",cells=[];for(let j=0;j<l;j++)cells.push(h?[r,c+j]:[r+j,c]);return {n,cells,hits:0}});
+  return out.every(s=>s.cells.every(([r,c])=>r>=0&&c>=0&&r<N&&c<N))?out:null;
 }
-const token=()=>Math.random().toString(36).slice(2,12);
-function lv(part){["lvChoose","lvWait","lvJoin"].forEach(id=>$(id).hidden=id!==part);$("lvErr").textContent="";$("liveVeil").hidden=false}
+const unpackShots=(p,ships)=>{const o={};for(const k in (p&&p.h)||{}){const [r,c]=unsq(k);o[r+","+c]=ships.some(s=>s.cells.some(([a,b])=>a===r&&b===c))?"hit":"miss"}return o};
+const mySide=()=>({cl:COLORS[color]?color:0,s:packShips(),on:true});
+/* goes up whenever the player starts or backs out of connecting, so a late answer gets cleaned up */
+let pend=0;
+const lvErr=t=>{$("lvErr").textContent=t};
+function lv(part){["lvChoose","lvWait","lvJoin"].forEach(id=>$(id).hidden=id!==part);lvErr("");$("liveVeil").hidden=false}
 function openLive(){lv("lvChoose")}
-$("lvClose").onclick=()=>$("mCpu").click();
-$("lvBack").onclick=()=>lv("lvChoose");
-const NOLIVE="Live battles can't connect here. Open this game from its claude.ai link while signed in, and ask your teacher for Contributor access.";
+$("lvClose").onclick=()=>{pend++;$("mCpu").click()};
+$("lvBack").onclick=()=>{pend++;lv("lvChoose")};
 
 $("lvHost").onclick=async()=>{
-  $("lvErr").textContent="Connecting…";
-  const db=await getDb();if(!db)return $("lvErr").textContent=NOLIVE;
+  const my=++pend;lvErr("Connecting…");
   try{
-    for(let t=0;t<15;t++){
-      const a=PICS[rand(PICS.length)][0];let b;do b=PICS[rand(PICS.length)][0];while(b===a);
-      const code=a+"-"+b,ref=db.doc("matches/"+code);
-      const got=await ref.acquire({holder:token(),ttlMs:4000});if(!got.acquired)continue;
-      const snap=await ref.get(),d=snap.exists?snap.data():null;
-      if(d&&d.status!=="over"&&Date.now()-(d.created||0)<3*3600e3)continue;
-      const me={token:token(),color,ships:S.me.ships.map(s=>({n:s.n,cells:s.cells})),shots:{}};
-      await ref.set({code,quick,created:Date.now(),status:"waiting",turn:"p1",seq:0,last:null,p1:me,p2:null,winner:null});
-      return connect(db,code,"p1",me.token,true);
+    await net.ready();
+    for(let t=0;t<15&&my===pend;t++){
+      const a=rand(PICS.length),b=(a+1+rand(PICS.length-1))%PICS.length,code=LET[a]+LET[b],me=mySide();
+      const {ok,room}=await slow(net.tx(code,cur=>cur&&cur.st!=="end"&&cur.t>=net.clock()-STALE?undefined:{id:1+rand(1e9),t:net.stamp(),q:quick,st:"wait",tn:1,wn:0,p1:me}).then(r=>{if(r.ok&&my!==pend)net.remove(code);return r}));
+      if(ok&&my===pend)return connect(code,1,room);
     }
-    $("lvErr").textContent="Lots of battles are running right now. Try again in a moment.";
-  }catch(e){$("lvErr").textContent="Couldn't start a battle. "+(e&&e.code==="invalid_argument"?"You may need Contributor access from your teacher.":"Check your connection and try again.")}
+    if(my===pend)lvErr("Lots of battles are running right now. Try again in a moment.");
+  }catch(e){if(my===pend){pend++;lvErr("Couldn't connect. Check your internet and try again, or go back and play the computer.")}}
 };
 let pick=[];
 function drawJoin(){
@@ -895,89 +932,109 @@ $("pics").addEventListener("click",e=>{const b=e.target.closest(".pic");if(!b)re
 $("joinSlots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b)return;pick=pick.slice(0,+b.dataset.i);drawJoin()});
 $("lvJoinBtn").onclick=()=>{pick=[];drawJoin();lv("lvJoin")};
 $("lvJoinGo").onclick=async()=>{
-  const code=pick.join("-");$("lvErr").textContent="Looking for that battle…";
-  const db=await getDb();if(!db)return $("lvErr").textContent=NOLIVE;
+  const my=++pend,code=pick.map(id=>LET[PICS.findIndex(p=>p[0]===id)]).join(""),me=mySide();lvErr("Looking for that battle…");
+  const open=r=>r&&r.st==="wait"&&!r.p2&&r.t>=net.clock()-STALE;
   try{
-    const ref=db.doc("matches/"+code);
-    const got=await ref.acquire({holder:token(),ttlMs:4000});
-    const snap=await ref.get(),d=snap.exists?snap.data():null;
-    if(!got.acquired||!d||d.status!=="waiting"||d.p2)return $("lvErr").textContent="No open battle with those pictures. Check the order with your opponent!";
-    if(!!d.quick!==quick)return $("lvErr").textContent=`That battle is a ${d.quick?"Quick mission":"Full battle"}. Go Home, choose ${d.quick?"Quick mission":"Full battle"}, and place your ships again.`;
-    const me={token:token(),color,ships:S.me.ships.map(s=>({n:s.n,cells:s.cells})),shots:{}};
-    await ref.update({p2:me,status:"playing"});
-    connect(db,code,"p2",me.token,false);
-  }catch(e){$("lvErr").textContent="Couldn't join. "+(e&&e.code==="invalid_argument"?"You may need Contributor access from your teacher.":"Check your connection and try again.")}
+    await net.ready();if(my!==pend)return;
+    /* the first try can see null before the real room arrives, so null is handed back to ask the server */
+    const {ok,room}=await slow(net.tx(code,cur=>!cur?null:!open(cur)||!!cur.q!==quick?undefined:{...cur,p2:me,st:"play",t:net.stamp()}).then(r=>{if(r.ok&&r.room&&my!==pend)quit(code,2,r.room);return r}));
+    if(my!==pend)return;
+    if(ok&&room)return connect(code,2,room);
+    if(open(room)&&!!room.q!==quick)return lvErr(`That battle is a ${room.q?"Quick mission":"Full battle"}. Go Home, choose ${room.q?"Quick mission":"Full battle"}, and place your ships again.`);
+    lvErr("No open battle with those pictures. Check the order with your opponent!");
+  }catch(e){if(my===pend){pend++;lvErr("Couldn't connect. Check your internet and try again.")}}
 };
 $("lvCancel").onclick=()=>leaveLive(true);
 
-function connect(db,code,role,tok,host){
-  const [a,b]=code.split("-");
-  L={db,code,role,opp:role==="p1"?"p2":"p1",token:tok,ref:db.doc("matches/"+code),G:null,seen:0,queue:[],pumping:false};
-  store.set("sessionStorage","ffLive",{code,role,token:tok});
-  const keep=S.me.ships;S={streak:0,sonar:0,scans:[],drill:[],me:{ships:keep.map(s=>({...s,hits:0})),shots:{}},foe:{ships:[],shots:{}},turn:"foe",started:false,right:0,tries:0,practice:[],over:null,ai:[]};
+function connect(code,me,room,back){
+  const [a,b]=[...code].map(x=>PICS[LET.indexOf(x)][0]);
+  const l=L={code,me,op:3-me,id:room.id,R:room,G:null,seen:back&&room.l?room.l.k:0,back:!!back,queue:[],pumping:false,sig:"",away:false,online:false,armed:""};
+  store.set("sessionStorage","ffLive",{code,me,id:room.id});
+  const keep=S.me.ships;S={seed:room.id,streak:0,sonar:0,scans:[],drill:[],me:{ships:keep.map(s=>({...s,hits:0})),shots:{}},foe:{ships:[],shots:{}},turn:"foe",started:false,right:0,tries:0,practice:[],over:null,ai:[]};
   $("codeShow").innerHTML=picSvg(a)+picSvg(b);$("codeShow").hidden=false;$("codeShow").title="Battle code: "+picName(a)+", then "+picName(b);
   $("hostCode").innerHTML=[a,b].map((p,i)=>`<div class="slot full"><em>${i+1}</em>${picSvg(p)}${picName(p)}</div>`).join('<span class="arrow" aria-hidden="true">→</span>');
-  showGame();if(host)lv("lvWait");else $("liveVeil").hidden=true;
-  say(host?"Waiting for your opponent to join…":"Joining…");render();
-  L.timer=setTimeout(()=>{if(L&&!L.G)say("Can't reach the battle yet. Check your connection.",true)},10000);
-  L.unsub=L.ref.onSnapshot(snap=>{if(!L)return;clearTimeout(L.timer);L.queue.push(snap.exists?JSON.parse(JSON.stringify(snap.data())):null);pump()},()=>{say("Lost connection to the battle.",true)});
+  const waiting=room.st==="wait";
+  showGame();if(waiting)lv("lvWait");else $("liveVeil").hidden=true;
+  say(waiting?"Waiting for your opponent to join…":"Joining…");render();
+  l.hb=setInterval(()=>net.send(code,{t:net.stamp()}).catch(()=>{}),60000);
+  l.off=net.watch(code,R=>{
+    if(L!==l||l.done)return;
+    if(R&&R.id!==l.id)R=null;
+    if(R){l.R=R;arm(l);presence(l,R)}
+    /* "still here" pings change the room too, so only pass along real moves */
+    const sig=R?[R.st,R.tn,R.l?R.l.k:0].join():"gone";if(sig===l.sig)return;
+    l.sig=sig;l.queue.push(R);pump(l);
+  },()=>say("Lost connection to the battle.",true));
+  l.offC=net.online(on=>{
+    if(L!==l||l.done)return;
+    if(on){l.armed="";l.online=true;arm(l);presence(l,l.R);if(l.lost){l.lost=false;say("You're back online! "+whoseTurn(l))}}
+    else if(l.online){l.online=false;l.lost=true;say("You lost your connection. Trying to get back…",true)}
+  });
 }
-async function pump(){if(!L||L.pumping)return;L.pumping=true;while(L&&L.queue.length)await applyG(L.queue.shift());if(L)L.pumping=false}
-async function applyG(G){
-  if(!G){if(L.G){leaveLive(false);say("That battle has ended.")}return}
-  const me=G[L.role],op=G[L.opp];
-  if(!me||me.token!==L.token){leaveLive(false);return say("This battle belongs to someone else.",true)}
-  const first=!L.G||L.G.status==="waiting";L.G=G;
-  if(G.status==="waiting"){render();return}
-  if(first&&op){
-    S.foe={ships:op.ships.map(s=>({n:s.n,cells:s.cells,hits:0})),shots:{},color:op.color};
-    $("liveVeil").hidden=true;
-    say(G.turn===L.role?"Battle on! You fire first. Tap a square.":"Battle on! Your opponent fires first.",G.turn!==L.role);
-    if(G.turn===L.role)look("foe");
+const whoseTurn=l=>l.R.st==="wait"?"Waiting for your opponent to join…":l.R.tn===l.me?"It's your turn.":"It's your opponent's turn.";
+/* a host who drops while waiting closes the room; in a battle, dropping only marks you as away so you can come back */
+function arm(l){const want=l.R.st==="wait"?"room":"away";if(l.online&&l.armed!==want){l.armed=want;net.onDrop(l.code,want==="room"?"":`p${l.me}/on`)}}
+function presence(l,R){
+  if(R["p"+l.me]?.on===false&&l.online&&!l.heal){l.heal=setTimeout(()=>{l.heal=0},3000);net.send(l.code,{[`p${l.me}/on`]:true}).catch(()=>{})}
+  const away=R["p"+l.op]?.on===false;if(R.st!=="play"||away===l.away)return;
+  l.away=away;say(away?"Your opponent lost their connection. Give them a minute, or tap Leave battle.":"Your opponent is back! "+whoseTurn(l),away);
+}
+async function pump(l){if(l.pumping)return;l.pumping=true;while(L===l&&!S.over&&l.queue.length)await applyG(l,l.queue.shift());l.pumping=false}
+async function applyG(l,G){
+  if(!G){leaveLive(false);return say("That battle has ended.",true)}
+  const first=!l.G||l.G.st==="wait",me=G["p"+l.me],op=G["p"+l.op],last=G.l;l.G=G;
+  if(G.st==="wait")return render();
+  let turnMsg="Your turn. Tap a square in your opponent's waters.";
+  if(first){
+    const ships=unpackShips(op&&op.s);if(!ships){leaveLive(true);return say("That battle didn't load right. Try a new one.",true)}
+    S.foe={ships,shots:{},color:op.cl};$("liveVeil").hidden=true;
+    const mine=G.tn===l.me;say(l.back?"You're back in the battle! "+whoseTurn(l):mine?"Battle on! You fire first. Tap a square.":"Battle on! Your opponent fires first.",!mine);
+    if(mine)look("foe");
   }
-  const last=G.last;let turnMsg="Your turn. Tap a square in your opponent's waters.";
-  if(last&&last.seq>L.seen){
-    L.seen=last.seq;
-    if(last.by===L.opp&&last.left){S.foe.shots={...(op.shots||{})};norm(S.foe);render();return end(true,"Your opponent left the battle.")}
-    if(last.by===L.opp&&last.jam)turnMsg="Your opponent's missile misfired! Your turn.";
-    else if(last.by===L.opp&&!S.me.shots[last.r+","+last.c]){
-      busy=true;look("me");await wait(narrow()?500:0);
-      const p=await fly("me",last.r,last.c,(COLORS[op.color]||COLORS[0])[1]);strike("me",last.r,last.c,p);await wait(1100);
+  if(last&&last.k>l.seen){
+    l.seen=last.k;
+    if(last.by===l.op&&last.a==="l"){if(pending)closeQ();S.foe.shots=unpackShots(op,S.foe.ships);norm(S.foe);render();return end(true,"Your opponent left the battle.")}
+    if(last.by===l.op&&last.a==="j")turnMsg="Your opponent's missile misfired! Your turn.";
+    else if(last.by===l.op&&last.x){
+      const [r,c]=unsq(last.x);busy=true;look("me");await wait(narrow()?500:0);if(L!==l)return;
+      const p=await fly("me",r,c,(COLORS[op.cl]||COLORS[0])[1]);if(L!==l)return;
+      strike("me",r,c,p);await wait(1100);if(L!==l)return;
     }
-  }
-  S.me.shots={...(me.shots||{})};S.foe.shots={...(op?.shots||{})};norm(S.me);norm(S.foe);
-  S.turn=G.turn===L.role?"me":"foe";busy=false;render();
-  if(G.status==="over"){if(!S.over)end(G.winner===L.role,G.winner===L.role?"":"");return}
-  if(S.turn==="me"&&last&&last.by===L.opp){look("foe");say(turnMsg)}
+  }else if(!first)turnMsg="";
+  S.me.shots=unpackShots(me,S.me.ships);S.foe.shots=unpackShots(op,S.foe.ships);norm(S.me);norm(S.foe);
+  S.turn=G.tn===l.me?"me":"foe";busy=false;render();
+  if(G.st==="end")return end(G.wn===l.me);
+  if(S.turn==="me"&&last&&last.by===l.op&&turnMsg&&!(first&&l.back)){look("foe");say(turnMsg)}
 }
-async function send(data){try{await L.ref.update(data)}catch(e){say("Couldn't send your move. Check your connection.",true)}}
+function move(l,a,x,more){
+  const k=(l.R.l?l.R.l.k:0)+1;l.seen=k;S.turn="foe";
+  net.send(l.code,{tn:l.op,t:net.stamp(),l:x?{k,by:l.me,a,x}:{k,by:l.me,a},...more}).catch(()=>{if(L===l)say("Couldn't send your move. Check your connection.",true)});
+}
 async function liveFire(r,c){
-  busy=true;const p=await fly("foe",r,c,myBody());const at=strike("foe",r,c,p),k=r+","+c,res=at?"hit":"miss";
-  const won=S.foe.ships.every(sunk),seq=(L.G.seq||0)+1;L.seen=seq;S.turn="foe";
-  await send({[L.opp]:{shots:{[k]:res}},turn:L.opp,seq,last:{by:L.role,r,c,res,seq},status:won?"over":"playing",winner:won?L.role:null});
-  busy=false;
-  if(won){await wait(900);return end(true)}
-  await wait(1100);say("Your opponent's turn. Defend your fleet!",true);
+  const l=L;busy=true;const p=await fly("foe",r,c,myBody());if(L!==l||S.over)return;
+  strike("foe",r,c,p);const won=S.foe.ships.every(sunk);if(won)l.done=true;
+  move(l,"f",sq(r,c),{[`p${l.op}/h/${sq(r,c)}`]:true,...(won?{st:"end",wn:l.me}:{})});
+  if(won){await wait(900);return L===l&&end(true)}
+  busy=false;await wait(1100);if(L===l&&!S.over&&S.turn==="foe"&&!l.away)say("Your opponent's turn. Defend your fleet!",true);
 }
-async function liveJam(){
-  const seq=(L.G.seq||0)+1;L.seen=seq;S.turn="foe";render();say("Your missile misfired! Your opponent's turn.",true);
-  await send({turn:L.opp,seq,last:{by:L.role,jam:true,seq}});
-}
+function liveJam(){if(S.over)return;move(L,"j");render();say("Your missile misfired! Your opponent's turn.",true)}
+/* tells the other player this one left, which gives them the win */
+function quit(code,me,R){return net.send(code,{st:"end",wn:3-me,t:net.stamp(),l:{k:(R.l?R.l.k:0)+1,by:me,a:"l"}}).catch(()=>{})}
+/* stop listening; the finished room stays until another battle reuses its pictures */
+function unplug(l){l.done=true;clearInterval(l.hb);l.off&&l.off();l.offC&&l.offC();l.off=l.offC=null;net.cancelDrop(l.code);store.set("sessionStorage","ffLive",null)}
 function leaveLive(tell){
-  if(!L)return;const l=L;L=null;clearTimeout(l.timer);l.unsub&&l.unsub();store.set("sessionStorage","ffLive",null);
-  if(tell&&l.G){
-    const seq=(l.G.seq||0)+1;
-    if(l.G.status==="waiting")l.ref.update({status:"over"}).catch(()=>{});
-    else if(l.G.status==="playing")l.ref.update({status:"over",winner:l.opp,seq,last:{by:l.role,left:true,seq}}).catch(()=>{});
-  }else if(tell&&!l.G)l.ref.update({status:"over"}).catch(()=>{});
+  if(!L)return;const l=L;unplug(l);L=null;
+  if(tell&&!S.over){if(l.R.st==="wait")net.remove(l.code);else if(l.R.st==="play")quit(l.code,l.me,l.R)}
   $("codeShow").hidden=true;$("liveVeil").hidden=true;wantLive=false;start({});
 }
+/* a page reload drops the player back into their battle */
 async function resume(){
   const s=store.get("sessionStorage","ffLive");if(!s)return;
-  const db=await getDb();if(!db||L)return;
-  try{const d=(await db.doc("matches/"+s.code).get()).data();
-    if(d&&d.status!=="over"&&d[s.role]&&d[s.role].token===s.token){setLen(!!d.quick);build("foe");build("me");S.me.ships=d[s.role].ships.map(x=>({...x,hits:0}));connect(db,s.code,s.role,s.token,d.status==="waiting")}
-    else store.set("sessionStorage","ffLive",null);
+  try{
+    await net.ready();const R=await slow(net.get(s.code)),mine=R&&R["p"+s.me];
+    if(L||!$("game").hidden)return;
+    if(!mine||R.id!==s.id||R.st==="end")return store.set("sessionStorage","ffLive",null);
+    setLen(!!R.q);build("foe");build("me");S.me.ships=unpackShips(mine.s);connect(s.code,s.me,R,true);
   }catch(e){}
 }
 
@@ -1004,20 +1061,18 @@ const VS=`<svg viewBox="0 0 200 80"><g>${SHIPI}</g><g transform="translate(200 0
 }
 function homePart(id){["homeMain","homeModes","homeHow"].forEach(x=>$(x).hidden=x!==id)}
 function showGame(){$("home").hidden=true;$("game").hidden=false;document.body.classList.add("ingame");scrollTo(0,0)}
-function showHome(){run++;hush();if(L)leaveLive(true);["liveVeil","endVeil","qVeil","drVeil"].forEach(x=>$(x).hidden=true);$("game").hidden=true;$("home").hidden=false;document.body.classList.remove("ingame");homePart("homeMain");scrollTo(0,0)}
+function showHome(){run++;pend++;hush();if(L)leaveLive(true);["liveVeil","endVeil","qVeil","drVeil"].forEach(x=>$(x).hidden=true);$("game").hidden=true;$("home").hidden=false;document.body.classList.remove("ingame");homePart("homeMain");scrollTo(0,0)}
 $("startBtn").onclick=()=>{homePart("homeModes");$("goSolo").focus()};
 $("howBtn").onclick=()=>homePart("homeHow");
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>homePart("homeMain"));
 $("goSolo").onclick=()=>{wantLive=false;start({});showGame()};
-/* Live battles use claude.ai's database, which SilvaSite doesn't have, so the button only shows where it can connect. */
-$("goLive").hidden=!window.claude?.use;
 $("goLive").onclick=()=>{wantLive=true;start({});showGame()};
 $("lFull").onclick=()=>setLen(false);$("lQuick").onclick=()=>setLen(true);
 $("muteBtn").onclick=()=>setSound(!soundOn);
 $("sonarBtn").onclick=()=>{
   if(arming){arming=false;render();return say("Sonar put away. Tap a square to fire.")}
   if(!(S.sonar>0)||S.over||S.setup)return;
-  if(busy||S.turn!=="me"||(L&&(!L.G||L.G.status!=="playing")))return say("Use sonar on your turn.",true);
+  if(busy||S.turn!=="me"||(L&&(!L.G||L.G.st!=="play")))return say("Use sonar on your turn.",true);
   arming=true;render();look("foe");say("Sonar ready! Tap the center of the area you want to scan. It does not use your turn.");
 };
 function scan(r,c){

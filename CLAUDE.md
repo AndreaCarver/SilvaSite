@@ -8,7 +8,7 @@ user. It currently hosts three apps:
 |---|---|---|
 | **Missing Work Checklist** | `/` → [index.html](index.html) | Teacher-managed task checklist. Students pick their number and check off missing work; the teacher manages tasks, groups, and a token reward system from an admin view. |
 | **Wings of Time** | `/wings-of-time/` → [wings-of-time/index.html](wings-of-time/index.html) | A dragon-battling game for multiplication fact fluency (times tables 2–12). |
-| **Factor Fleet** | `/factor-fleet/` → [factor-fleet/index.html](factor-fleet/index.html) | Multiplication battleship against the computer, with times facts or word problems. |
+| **Factor Fleet** | `/factor-fleet/` → [factor-fleet/index.html](factor-fleet/index.html) | Multiplication battleship against the computer or a live classmate, with times facts or word problems. |
 
 There is also a **homepage** at `/home/` → [home/index.html](home/index.html): one
 card per app, plain HTML with no Firebase and no saved data. To add an app, give it
@@ -48,7 +48,7 @@ asked.
   `github.com/AndreaCarver/SilvaSite`. Custom domain via [CNAME](CNAME). Pushing
   to `main` deploys; there is no CI.
 - **Backend:** Firebase project `silvasite-4be9b`, **Realtime Database + Email/Password
-  Auth only**. Both apps load the Firebase **v10.12.0 compat** SDK from gstatic.
+  Auth only**. All three apps load the Firebase **v10.12.0 compat** SDK from gstatic.
 - **Security rules:** [database.rules.json](database.rules.json) is the source of
   truth, but there's no `firebase.json` / deploy pipeline. Rule changes must be
   pasted into the Firebase console (Realtime Database → Rules) by Andrea. If you
@@ -59,8 +59,9 @@ asked.
 - [MIGRATION.md](MIGRATION.md) (untracked) is a plan for moving the site to a new
   GitHub + Firebase account. Note that it predates Versus: it says Wings of Time
   has no Firebase, which is no longer true. The Firebase config is now duplicated
-  in **two** places (`firebaseConfig` in `index.html` and `VS_FB` in
-  `wings-of-time/index.html`), and both must change in a migration.
+  in **three** places (`firebaseConfig` in `index.html`, `VS_FB` in
+  `wings-of-time/index.html`, and `FB` in `factor-fleet/index.html`), and all must
+  change in a migration.
 
 ## Wings of Time ([wings-of-time/index.html](wings-of-time/index.html))
 
@@ -163,14 +164,23 @@ first.
 
 ## Factor Fleet ([factor-fleet/index.html](factor-fleet/index.html))
 
-~1,070 lines, modern JS, no Firebase. It began as a Claude artifact.
+~1,150 lines, modern JS. It began as a Claude artifact. Firebase is used only for
+Live battle, and the SDK is lazy-loaded when a student hosts, joins, or reloads
+during one.
 
-- **Live battle is hidden on SilvaSite.** Its code talks to `window.claude`'s
-  database, which only exists on claude.ai, so `goLive` is hidden when that is
-  missing. Turning it on here means porting `getDb()` and the `matches/<code>`
-  calls to Firebase and adding validated rules for Andrea to publish.
+- **Live battle** rooms live at `fleet/<code>`: two letters `a`–`i`, one per join
+  picture. **`PICS` order is the code alphabet; never reorder it.** All Firebase
+  access goes through `net`. Rooms share only ship color, ship spots, and shots.
+- Room fields are explained in the comment above `FB` and **validated
+  field-by-field** in `database.rules.json` (`fleet` block, `$other: false`), so a
+  new field means a rules change for Andrea to publish.
+- A room can be reused once it ends or after 15 idle minutes (`STALE`). `id` is a
+  random number that tells one battle from the next on the same pictures.
+- `run` (solo) and `L` (live) are checked after every wait so a shot still in the
+  air can't land in the next game. Keep doing that in new async code.
 - Only preferences are saved: `ffLen`, `ffSound`, `ffColor`, `ffQ` in
-  `localStorage`. There is no student progress.
+  `localStorage`, plus `ffLive` in `sessionStorage` to rejoin after a reload.
+  There is no student progress.
 
 ## Missing Work Checklist ([index.html](index.html))
 

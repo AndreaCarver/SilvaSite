@@ -52,6 +52,49 @@
       }
     },
 
+    "fleet": {
+      "$code": {
+        ".read": true,
+        ".write": "$code.matches(/^[a-i][a-i]$/) && (!data.exists() || !newData.exists() || data.child('t').val() < now - 900000 || data.child('st').val() === 'end' || newData.child('id').val() === data.child('id').val())",
+        ".validate": "newData.hasChildren(['id', 't', 'q', 'st', 'tn', 'wn', 'p1'])",
+        "id": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000000 && newData.val() % 1 === 0" },
+        "t":  { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "q":  { ".validate": "newData.isBoolean()" },
+        "st": { ".validate": "newData.isString() && (newData.val() === 'wait' || newData.val() === 'play' || newData.val() === 'end')" },
+        "tn": { ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === 2)" },
+        "wn": { ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1 || newData.val() === 2)" },
+        "p1": {
+          ".validate": "newData.hasChildren(['cl', 's', 'on'])",
+          "cl": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0" },
+          "s":  { ".validate": "newData.isString() && ((newData.parent().parent().child('q').val() === true && newData.val().matches(/^([a-l][a-l][hv]){3}$/)) || (newData.parent().parent().child('q').val() === false && newData.val().matches(/^([a-l][a-l][hv]){5}$/)))" },
+          "on": { ".validate": "newData.isBoolean()" },
+          "h": {
+            "$sq": { ".validate": "$sq.matches(/^[a-l][a-l]$/) && newData.val() === true" }
+          },
+          "$other": { ".validate": false }
+        },
+        "p2": {
+          ".validate": "newData.hasChildren(['cl', 's', 'on'])",
+          "cl": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0" },
+          "s":  { ".validate": "newData.isString() && ((newData.parent().parent().child('q').val() === true && newData.val().matches(/^([a-l][a-l][hv]){3}$/)) || (newData.parent().parent().child('q').val() === false && newData.val().matches(/^([a-l][a-l][hv]){5}$/)))" },
+          "on": { ".validate": "newData.isBoolean()" },
+          "h": {
+            "$sq": { ".validate": "$sq.matches(/^[a-l][a-l]$/) && newData.val() === true" }
+          },
+          "$other": { ".validate": false }
+        },
+        "l": {
+          ".validate": "newData.hasChildren(['k', 'by', 'a'])",
+          "k":  { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999 && newData.val() % 1 === 0" },
+          "by": { ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === 2)" },
+          "a":  { ".validate": "newData.isString() && (newData.val() === 'f' || newData.val() === 'j' || newData.val() === 'l')" },
+          "x":  { ".validate": "newData.isString() && newData.val().matches(/^[a-l][a-l]$/)" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
     "records": { ".read": true, ".write": false },
     "tokens":  { ".read": true, ".write": false },
     "config":  { ".read": true, ".write": false },
