@@ -83,8 +83,8 @@
         "tokens": {
           ".read": true,
           "$student": {
-            ".write": "$student.matches(/^[0-9]+$/)",
-            ".validate": "(auth != null && auth.uid === $uid) || (newData.isNumber() && newData.val() >= 0)"
+            ".write": "$student.matches(/^[0-9]+$/) && newData.exists()",
+            ".validate": "(auth != null && auth.uid === $uid) || (newData.isNumber() && newData.val() >= -9999 && newData.val() % 1 === 0)"
           }
         },
 
@@ -93,6 +93,18 @@
           "$recordId": {
             ".write": "(!data.exists() && newData.child('type').val() === 'completion') || (!newData.exists() && data.child('type').val() === 'completion')",
             ".validate": "(auth != null && auth.uid === $uid) || newData.hasChildren(['type', 'task_id', 'assigned_to'])"
+          }
+        },
+
+        "redemptions": {
+          "$entryId": {
+            ".write": "!data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['student', 'name', 'cost', 'at'])",
+            "student": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{1,3}$/)" },
+            "name":    { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+            "cost":    { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999 && newData.val() % 1 === 0" },
+            "at":      { ".validate": "newData.isString() && newData.val().length <= 30" },
+            "$other":  { ".validate": false }
           }
         }
       }
