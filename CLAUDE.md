@@ -164,7 +164,7 @@ first.
 
 ## Factor Fleet ([factor-fleet/index.html](factor-fleet/index.html))
 
-~1,150 lines, modern JS. It began as a Claude artifact. Firebase is used only for
+~1,300 lines, modern JS. It began as a Claude artifact. Firebase is used only for
 Live battle, and the SDK is lazy-loaded when a student hosts, joins, or reloads
 during one.
 
@@ -178,7 +178,12 @@ during one.
   random number that tells one battle from the next on the same pictures.
 - `run` (solo) and `L` (live) are checked after every wait so a shot still in the
   air can't land in the next game. Keep doing that in new async code.
-- Only preferences are saved: `ffLen`, `ffSound`, `ffColor`, `ffQ` in
+- **Sound** is synthesized live with Web Audio, like Wings of Time. `sfx(kind)`
+  plays effects; `SONGS` holds one theme per place and `musTick()` picks the song
+  from what's on screen. Music and sound have separate buttons, both on by default,
+  and nothing plays until the first tap (`unlock()`). Music gets quieter and muffled
+  while a question is open and during Read aloud.
+- Only preferences are saved: `ffLen`, `ffSfx`, `ffMusic`, `ffColor`, `ffQ` in
   `localStorage`, plus `ffLive` in `sessionStorage` to rejoin after a reload.
   There is no student progress.
 

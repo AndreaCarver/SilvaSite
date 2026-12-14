@@ -28,8 +28,15 @@ body{background:#000000}
 header{position:relative;background:linear-gradient(rgba(0,6,2,.9),rgba(0,6,2,.6));border-bottom:2px solid rgba(57,255,136,.35);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:14px;position:relative;z-index:1}
 .brand{display:flex;align-items:center;gap:14px}
-.hudbtn{font:400 16px "Black Ops One",Verdana,serif;letter-spacing:.04em;padding:10px 14px}
+.hudbtn{font:400 16px "Black Ops One",Verdana,serif;letter-spacing:.04em;padding:10px 14px;flex:none}
 h1{font:400 clamp(28px,4vw,40px)/1.05 "Black Ops One","Atkinson Hyperlegible Next",Verdana,serif;letter-spacing:.02em;margin:0}
+.snds{display:flex;gap:8px;flex:none}
+.snds .btn{display:flex;align-items:center;gap:8px;font:400 15px "Black Ops One",Verdana,serif;letter-spacing:.03em;padding:10px 12px;background:rgba(4,12,7,.7)}
+.snds svg{width:22px;height:22px;flex:none;color:var(--gold)}
+.snds .no{display:none;stroke:var(--hit);stroke-width:2.6;stroke-linecap:round}
+.snds [aria-pressed=false]{color:var(--dim)}.snds [aria-pressed=false] svg{color:var(--dim)}.snds [aria-pressed=false] .no{display:inline}
+.snds.hud span{display:none}
+#home>.snds{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(16px,env(safe-area-inset-right,0px))}
 #game{position:relative;z-index:1}
 #ocean{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 42%,#0b2414 0%,#050d07 45%,#000 85%)}
 .radar,.sweep{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%}
@@ -57,7 +64,7 @@ h1{font:400 clamp(28px,4vw,40px)/1.05 "Black Ops One","Atkinson Hyperlegible Nex
 @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 body.ingame #ocean .swim,body.ingame #ocean .jelly{opacity:.4}
 body.ingame #ocean .sweep,body.ingame #ocean .radar{display:none}
-#home{position:relative;z-index:1;min-height:100svh;display:grid;place-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 40px) max(5vw,16px) 150px}
+#home{position:relative;z-index:1;min-height:100svh;display:grid;place-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 76px) max(5vw,16px) 150px}
 .homeIn{position:relative;width:min(760px,100%);display:grid;justify-items:center;gap:14px}
 .sonar{position:absolute;left:50%;top:130px;width:0;height:0}
 .sonar i{position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;border:2px solid rgba(57,255,136,.5);animation:ping 4.5s ease-out infinite;opacity:0}
@@ -219,6 +226,7 @@ body.setup #meBoard .cell{cursor:pointer}
 #meBoard .cell.cand{background:rgba(57,255,136,.45);box-shadow:inset 0 0 0 2px var(--gold)}
 #meBoard .cell.anchor{background:rgba(57,255,136,.6);box-shadow:inset 0 0 0 3px #fff}
 @media(max-width:979px){body.setup .side{order:-1}}
+@media(max-width:420px){.brand{gap:10px}.snds.hud{gap:6px}.snds.hud .btn{padding:10px 11px}}
 .tools{display:flex;gap:10px;flex-wrap:wrap}
 .how{color:var(--dim);font-size:15px;margin:0}
 .veil{position:fixed;inset:0;z-index:40;background:rgba(0,4,1,.7);display:grid;place-items:center;padding:16px;overflow:auto}
@@ -273,6 +281,7 @@ body.setup #meBoard .cell{cursor:pointer}
 <body>
 <div id="ocean" aria-hidden="true"></div>
 <section id="home">
+  <div class="snds"><button class="btn ghost musBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><ellipse cx="6.5" cy="18" rx="3" ry="2.4" fill="currentColor"/><ellipse cx="16.5" cy="16" rx="3" ry="2.4" fill="currentColor"/><path class="no" d="M3 3l18 18"/></svg><span></span></button><button class="btn ghost sndBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="no" d="M3 3l18 18"/></svg><span></span></button></div>
   <div class="homeIn">
     <div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
     <p class="tag">Multiplication Battleship</p>
@@ -304,7 +313,7 @@ body.setup #meBoard .cell{cursor:pointer}
   <div class="wrap top">
     <div class="brand">
       <button class="btn ghost hudbtn" id="homeBtn">Home</button>
-      <button class="btn ghost hudbtn" id="muteBtn" aria-pressed="false">Sound off</button>
+      <div class="snds hud"><button class="btn ghost musBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><ellipse cx="6.5" cy="18" rx="3" ry="2.4" fill="currentColor"/><ellipse cx="16.5" cy="16" rx="3" ry="2.4" fill="currentColor"/><path class="no" d="M3 3l18 18"/></svg><span></span></button><button class="btn ghost sndBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="no" d="M3 3l18 18"/></svg><span></span></button></div>
       <h1>Factor <b>Fleet</b></h1>
     </div>
     <div class="right">
@@ -454,25 +463,158 @@ const rand=n=>Math.floor(Math.random()*n);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,200):ms));
 const store={get(s,k){try{return JSON.parse(window[s].getItem(k))}catch(e){return null}},set(s,k,v){try{v==null?window[s].removeItem(k):window[s].setItem(k,JSON.stringify(v))}catch(e){}}};
-let quick=store.get("localStorage","ffLen")==="quick",soundOn=store.get("localStorage","ffSound")===true,AC=null,arming=false;
+let quick=store.get("localStorage","ffLen")==="quick",soundOn=store.get("localStorage","ffSfx")!==false,musicOn=store.get("localStorage","ffMusic")!==false,AC=null,arming=false;
 function setLen(q){quick=!!q;N=quick?8:12;OFF=quick?4:0;SHIPS=quick?QUICK:FULL;document.body.style.setProperty("--n",N);store.set("localStorage","ffLen",quick?"quick":"full");$("lFull").setAttribute("aria-pressed",!quick);$("lQuick").setAttribute("aria-pressed",quick)}
-function ac(){if(!soundOn)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
-function noise(a,dur){const b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n}
-function tone(a,type,f1,f2,t,dur,vol){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+/* ---------- sound ----------
+   Everything is synthesized live with Web Audio (no audio files). Music and sound effects have separate on/off
+   buttons and share one output. Browsers only allow sound after a tap or key press, so unlock() sets it all up then. */
+let SB,MB,MLP,ECHO,NB,talking=false;
+function unlock(){
+  if(!soundOn&&!musicOn)return;
+  try{
+    if(!AC){
+      const a=AC=new(window.AudioContext||window.webkitAudioContext)(),G=v=>{const g=a.createGain();g.gain.value=v;return g};
+      /* the compressor keeps a big explosion over the battle music from crackling */
+      const cp=a.createDynamicsCompressor();cp.connect(a.destination);
+      SB=G(.75);SB.connect(cp);
+      MLP=a.createBiquadFilter();MLP.type="lowpass";MLP.frequency.value=14000;MLP.connect(cp);MB=G(MVOL);MB.connect(MLP);
+      ECHO=G(.5);const d=a.createDelay(1),fb=G(.4);d.delayTime.value=.34;ECHO.connect(d);d.connect(fb);fb.connect(d);d.connect(MB);
+      NB=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const x=NB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+      setInterval(musTick,100);
+    }
+    if(AC.state!=="running")AC.resume().then(musTick,()=>{});
+  }catch(e){}
+}
+["pointerdown","pointerup","touchend","keydown","click"].forEach(ev=>document.addEventListener(ev,unlock,true));
+const ac=()=>soundOn&&AC&&AC.state==="running"?AC:null;
+function tone(a,type,f1,f2,t,dur,vol){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(SB);o.start(t);o.stop(t+dur+.05)}
+function horn(a,f,t,dur,vol){const g=a.createGain(),l=a.createBiquadFilter();l.type="lowpass";l.frequency.setValueAtTime(f*2,t);l.frequency.linearRampToValueAtTime(f*6,t+.12);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.05);g.gain.setValueAtTime(vol,t+dur*.6);g.gain.linearRampToValueAtTime(.001,t+dur);l.connect(g);g.connect(SB);for(const c of [-6,6]){const o=a.createOscillator();o.type="sawtooth";o.frequency.value=f;o.detune.value=c;o.connect(l);o.start(t);o.stop(t+dur+.05)}}
 function sfx(kind){
-  const a=ac();if(!a)return;const t=a.currentTime;
-  const nz=(dur,type,f1,f2,vol,attack)=>{const n=noise(a,dur),f=a.createBiquadFilter(),g=a.createGain();f.type=type;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f);f.connect(g);g.connect(a.destination);n.start(t);n.stop(t+dur)};
-  if(kind==="launch")nz(1.1,"bandpass",350,2600,.22,.15);
+  const a=ac();if(!a)return;const t=a.currentTime+.01;
+  const nz=(dur,type,f1,f2,vol,attack,at=0)=>{const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),s=t+at;n.buffer=NB;n.loop=true;f.type=type;f.frequency.setValueAtTime(f1,s);f.frequency.exponentialRampToValueAtTime(f2,s+dur);g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(vol,s+attack);g.gain.exponentialRampToValueAtTime(.001,s+dur);n.connect(f);f.connect(g);g.connect(SB);n.start(s,Math.random());n.stop(s+dur)};
+  const run=(type,fs,gap,dur,vol)=>fs.forEach((f,i)=>tone(a,type,f,f,t+i*gap,dur,vol));
+  if(kind==="tap")tone(a,"sine",720,520,t,.06,.12);
+  else if(kind==="key")tone(a,"triangle",1050,900,t,.04,.12);
+  else if(kind==="lock"){tone(a,"square",880,880,t,.06,.12);tone(a,"square",1320,1320,t+.09,.1,.12)}
+  else if(kind==="place"){nz(.2,"lowpass",800,120,.4,.01);tone(a,"sine",170,70,t,.2,.4);nz(.3,"highpass",1200,2600,.06,.04,.08)}
+  else if(kind==="ready"){for(const [f,v] of [[110,.2],[165,.13]]){horn(a,f,t,.45,v);horn(a,f,t+.55,1,v)}}
+  else if(kind==="right")run("triangle",[784,1047,1319],.07,.2,.2);
+  else if(kind==="launch")nz(1.1,"bandpass",350,2600,.7,.15);
   else if(kind==="boom"){nz(1.4,"lowpass",1200,60,.9,.01);tone(a,"sine",90,35,t,.8,.6)}
+  else if(kind==="sunk"){nz(2.2,"lowpass",700,50,.6,.3,.15);tone(a,"sawtooth",130,38,t+.2,1.5,.12);for(let i=0;i<14;i++){const f=280+rand(400);tone(a,"sine",f,f*2,t+.6+i*.1+Math.random()*.06,.09,.12)}}
+  else if(kind==="alarm")run("square",[620,440,620,440,620,440],.17,.16,.14);
   else if(kind==="splash")nz(.7,"highpass",900,3000,.3,.02);
   else if(kind==="misfire"){tone(a,"sawtooth",240,60,t,.55,.12);nz(.25,"bandpass",2000,500,.2,.01)}
   else if(kind==="ping"){tone(a,"sine",1400,1300,t,1.2,.25);tone(a,"sine",1400,1300,t+.35,.9,.1)}
+  else if(kind==="contact")run("sine",[1568,1568,2093],.11,.16,.2);
+  else if(kind==="clear")tone(a,"sine",620,330,t,.45,.16);
+  else if(kind==="charged")run("triangle",[523,659,784,1047,1319],.06,.22,.16);
+  else if(kind==="turn")for(const d of [0,.22]){tone(a,"sine",1568,1568,t+d,.9,.16);tone(a,"sine",3140,3140,t+d,.4,.05)}
   else if(kind==="repair"){tone(a,"triangle",660,660,t,.18,.2);tone(a,"triangle",990,990,t+.15,.3,.2)}
+  else if(kind==="win"){[0,.15,.3].forEach(d=>{horn(a,440,t+d,.13,.16);horn(a,294,t+d,.13,.1)});for(const f of [294,370,440,587])horn(a,f,t+.45,1.4,.1);run("triangle",[587,740,880,1175,1480,1760],.07,.3,.1);nz(1.6,"highpass",5000,7000,.1,.01,.45)}
+  else if(kind==="lose"){horn(a,294,t,.32,.18);horn(a,277,t+.36,.32,.18);horn(a,262,t+.72,.32,.18);for(const f of [110,165,220])horn(a,f,t+1.1,1.3,.12);tone(a,"sine",70,40,t+1.1,1,.5)}
 }
-function setSound(on){soundOn=on;store.set("localStorage","ffSound",on);$("muteBtn").textContent=on?"Sound on":"Sound off";$("muteBtn").setAttribute("aria-pressed",on);if(on)ac()}
+/* every ordinary button gets a soft tap; the ones left out make a sound of their own */
+document.addEventListener("click",e=>{const b=e.isTrusted&&e.target.closest("button");if(b&&!b.disabled&&!b.matches(".cell,.pad button,.sndBtn,.musBtn,#wpFire,#drGo,#dpReady,#dpRandom"))sfx("tap")},true);
+function drawSnd(){for(const [cls,name,on] of [["sndBtn","Sound",soundOn],["musBtn","Music",musicOn]])document.querySelectorAll("."+cls).forEach(b=>{b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",name);b.title=`${name} ${on?"on":"off"}`;b.querySelector("span").textContent=b.title})}
+function setSound(on){soundOn=on;store.set("localStorage","ffSfx",on);drawSnd();if(on){unlock();sfx("right")}}
+function setMusic(on){musicOn=on;store.set("localStorage","ffMusic",on);drawSnd();if(on)unlock();musTick()}
+
+/* ---------- music ----------
+   SONGS holds one theme per place. bar() schedules one bar (16 steps of length st) at a time, and musTick() looks at
+   what's on screen and fades to the right song. Tunes are written one bar per string as "note*steps", "-" is a rest. */
+const MVOL=.5,PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const midi=s=>PC[s[0]]+(s[1]==="#"?1:s[1]==="b"?-1:0)+12*(+s.slice(-1)+1),hz=m=>440*2**((m-69)/12);
+const CH={Dm:"D2 D3 F3 A3",Bb:"Bb1 D3 F3 Bb3",F:"F2 C3 F3 A3",C:"C2 E3 G3 C4",Gm:"G2 D3 G3 Bb3",A:"A1 C#3 E3 A3",Am:"A1 C3 E3 A3",D:"D2 D3 F#3 A3",G:"G2 D3 G3 B3"};
+for(const k in CH)CH[k]=CH[k].split(" ").map(midi);
+const tune=bars=>bars.map(b=>{let s=0;const o=[];for(const w of b.split(" ")){const [n,l]=w.split("*");if(n!=="-")o.push([midi(n),s,+l]);s+=+l}return o});
+/* one note: hold keeps its volume until the end, otherwise it dies away like a plucked string */
+function note(s,type,m,t,dur,vol,o={}){
+  const x=AC.createOscillator(),g=AC.createGain();let n=x;x.type=type;x.frequency.value=hz(m);x.detune.value=o.det||0;
+  if(o.lp){n=AC.createBiquadFilter();n.type="lowpass";n.frequency.value=o.lp;x.connect(n)}
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+(o.a||.008));
+  if(o.hold){g.gain.setValueAtTime(vol,t+Math.max(o.a||.008,dur*.75));g.gain.linearRampToValueAtTime(.0001,t+dur)}else g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  n.connect(g);g.connect(s.out);if(o.wet)g.connect(s.wet);x.start(t);x.stop(t+dur+.03);
+}
+const INS={
+  pad(s,c,t,d,v){c.slice(1).forEach((m,i)=>{note(s,"triangle",m,t,d,v,{a:d*.2,hold:1});note(s,"sawtooth",m,t,d,v*.35,{a:d*.25,hold:1,lp:700,det:i%2?7:-7})})},
+  bass(s,m,t,d,v){note(s,"triangle",m,t,d,v);note(s,"triangle",m+12,t,d,v*.4)},
+  pluck(s,m,t,d,v){note(s,"triangle",m,t,d,v,{wet:1})},
+  bell(s,m,t,d,v){note(s,"sine",m,t,d*1.5,v,{wet:1});note(s,"sine",m+12,t,d*.8,v*.25,{wet:1})},
+  horn(s,m,t,d,v){note(s,"sawtooth",m,t,d*.95,v,{a:.04,hold:1,lp:1300,det:5});note(s,"sawtooth",m,t,d*.95,v*.7,{a:.04,hold:1,lp:900,det:-5})},
+  drum(s,f1,f2,t,d,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(s.out);o.start(t);o.stop(t+d+.02)},
+  hiss(s,type,f,t,d,v){const n=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();n.buffer=NB;q.type=type;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(q);q.connect(g);g.connect(s.out);n.start(t,Math.random());n.stop(t+d)}
+};
+const kick=(s,t,v=1)=>INS.drum(s,130,45,t,.22,.34*v),tom=(s,t,v=1)=>INS.drum(s,160,80,t,.28,.22*v),snare=(s,t,v=1)=>INS.hiss(s,"bandpass",1900,t,.14,.2*v),hat=(s,t,v=1)=>INS.hiss(s,"highpass",7000,t,.04,.07*v);
+const alive=side=>S[side].ships.filter(s=>!sunk(s)).length;
+const SONGS={
+  /* title screen: slow and deep, with a far-off sonar ping */
+  home:{bpm:76,ch:"Dm Bb F C Gm Dm Bb A",tune:tune(["A4*6 D5*6 E5*4","F5*8 D5*8","C5*6 F5*6 A5*4","G5*12 -*4","Bb5*6 A5*4 G5*6","A5*6 F5*6 D5*4","D5*4 E5*4 F5*8","E5*8 C#5*8"]),
+    bar(s,c,i,t,st,mel){
+      INS.pad(s,c,t,16*st,.05);INS.bass(s,c[0],t,12*st,.2);
+      [1,2,3,2,1,2,3,2].forEach((k,j)=>INS.pluck(s,c[k]+12,t+j*2*st,3*st,.04));
+      if(i%2===0)note(s,"sine",midi("D6"),t+8*st,1.6,.035,{wet:1});
+      if(i%16<8)mel.forEach(([m,a,l])=>INS.bell(s,m,t+a*st,l*st,.12));
+    }},
+  /* placing ships and the repair drill: a light, sneaky march */
+  plan:{bpm:98,ch:"Dm Dm Gm A Dm Bb Gm A",tune:tune(["D4*2 F4*2 A4*2 F4*2 D5*4 A4*4","C5*2 A4*2 F4*2 A4*2 D4*8","G4*2 Bb4*2 D5*2 Bb4*2 G5*4 D5*4","E5*2 C#5*2 A4*2 C#5*2 E5*8","F5*4 E5*2 D5*2 A4*8","D5*4 C5*2 Bb4*2 F4*8","G4*2 A4*2 Bb4*4 D5*4 G5*4","F5*4 E5*4 C#5*4 A4*4"]),
+    bar(s,c,i,t,st,mel){
+      INS.pad(s,c,t,16*st,.025);INS.bass(s,c[0],t,3*st,.24);INS.bass(s,c[0]+7,t+8*st,3*st,.18);
+      kick(s,t,.6);kick(s,t+8*st,.4);snare(s,t+4*st,.3);snare(s,t+12*st,.3);[2,6,10,14].forEach(x=>hat(s,t+x*st,.7));
+      mel.forEach(([m,a,l])=>INS.pluck(s,m,t+a*st,Math.min(l,4)*st*1.4,.15));
+    }},
+  /* battle: the tune rests every other time through. When either side is down to its last ship, the drums pick up. */
+  battle:{bpm:118,ch:"Dm Dm Bb C Dm F Gm A Bb C Am Dm Gm Dm A A",tune:tune(["D4*4 A4*6 G4*2 F4*4","E4*4 F4*4 D4*8","F4*4 Bb4*6 A4*2 G4*4","A4*4 G4*4 E4*8","D4*4 A4*6 G4*2 F4*4","A4*4 C5*4 F5*8","D5*4 Bb4*4 G4*4 Bb4*4","A4*8 C#5*8","D5*6 C5*2 Bb4*8","E5*6 D5*2 C5*8","C5*4 A4*4 E5*8","F5*4 E5*4 D5*8","Bb4*4 D5*4 G5*8","F5*4 D5*4 A4*8","E5*4 C#5*4 A4*4 C#5*4","E5*12 -*4"]),
+    bar(s,c,i,t,st,mel){
+      const last=!S.setup&&S.foe.ships.length>0&&(alive("me")===1||alive("foe")===1);
+      INS.pad(s,c,t,16*st,.035);
+      for(let j=0;j<8;j++){INS.bass(s,c[0]+(j%4===3?12:0),t+j*2*st,1.8*st,.17);hat(s,t+j*2*st,j%2?.5:.9)}
+      kick(s,t);kick(s,t+8*st);kick(s,t+10*st,.6);snare(s,t+4*st,.8);snare(s,t+12*st,.8);if(i%4===3)[13,14,15].forEach(x=>snare(s,t+x*st,.45));
+      if(i%32<16)mel.forEach(([m,a,l])=>INS.horn(s,m,t+a*st,l*st,.065));
+      else [1,2,3,2,1,2,3,2].forEach((k,j)=>INS.pluck(s,c[k]+12,t+j*2*st,2.5*st,.07));
+      if(last)for(let j=0;j<16;j++){INS.pluck(s,c[1+j%3]+24,t+j*st,1.5*st,.035);if(j%4===2||j%4===3)tom(s,t+j*st,.5)}
+    }},
+  /* victory: a bouncy sea shanty */
+  win:{bpm:126,ch:"D G D A D G A D",tune:tune(["D5*4 D5*2 E5*2 F#5*4 A5*4","B5*4 A5*2 G5*2 B5*8","A5*4 F#5*2 D5*2 F#5*4 A5*4","G5*2 F#5*2 E5*4 E5*8","D5*4 D5*2 E5*2 F#5*4 A5*4","B5*4 D6*4 B5*4 G5*4","A5*4 G5*2 F#5*2 E5*4 C#5*4","D5*8 -*8"]),
+    bar(s,c,i,t,st,mel){
+      INS.bass(s,c[0],t,3*st,.24);INS.bass(s,c[0]+7,t+8*st,3*st,.2);
+      [4,12].forEach(x=>{c.slice(1).forEach(m=>INS.pluck(s,m+12,t+x*st,2.5*st,.06));snare(s,t+x*st,.4)});
+      kick(s,t,.7);kick(s,t+8*st,.6);[2,6,10,14].forEach(x=>hat(s,t+x*st,.6));
+      mel.forEach(([m,a,l])=>{INS.bell(s,m,t+a*st,l*st*.7,.09);if(i%16>7)INS.horn(s,m-12,t+a*st,l*st,.04)});
+    }}
+};
+for(const k in SONGS)SONGS[k].ch=SONGS[k].ch.split(" ").map(c=>CH[c]);
+/* hold: when the next song may start, so the win or lose fanfare finishes first */
+let song=null,songKey=null,hold=0,duck="";
+function musWant(){
+  if(!musicOn||document.hidden)return null;
+  if($("game").hidden)return "home";
+  if(!$("drVeil").hidden)return "plan";
+  if(S.over)return S.over==="win"?"win":"home";
+  return S.setup||(L&&(!L.G||L.G.st==="wait"))||!$("liveVeil").hidden?"plan":"battle";
+}
+function musTick(){
+  if(!AC||AC.state!=="running")return;
+  const now=AC.currentTime,k=musWant();
+  if(k!==songKey){
+    songKey=k;
+    if(song){const o=song;song=null;[o.out,o.wet].forEach(g=>{g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.2)});setTimeout(()=>{o.out.disconnect();o.wet.disconnect()},2500)}
+    if(k){song={def:SONGS[k],out:AC.createGain(),wet:AC.createGain(),next:Math.max(now+.35,hold),i:0};song.out.connect(MB);song.wet.connect(ECHO);hold=0}
+  }
+  if(!song)return;
+  /* while a student is solving, the music drops back as if it were underwater, and lower still for Read aloud */
+  const solving=!$("qVeil").hidden||!$("drVeil").hidden,d=talking?"talk":solving?"solve":"full";
+  if(d!==duck){duck=d;MB.gain.setTargetAtTime(MVOL*(talking?.15:solving?.6:1),now,.2);MLP.frequency.setTargetAtTime(solving||talking?900:14000,now,.2)}
+  while(song.next<now+.3){
+    if(song.next<now)song.next=now+.05;
+    const {def,i}=song,st=15/def.bpm;def.bar(song,def.ch[i%def.ch.length],i,song.next,st,def.tune[i%def.tune.length]);
+    song.next+=16*st;song.i++;
+  }
+}
+document.addEventListener("visibilitychange",musTick);
 const canSpeak="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/×/g," times ").replace(/÷/g," divided by "));u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
-function hush(){try{canSpeak&&speechSynthesis.cancel()}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/×/g," times ").replace(/÷/g," divided by "));u.rate=.92;u.onend=u.onerror=()=>{talking=false};talking=true;speechSynthesis.speak(u)}catch(e){}}
+function hush(){talking=false;try{canSpeak&&speechSynthesis.cancel()}catch(e){}}
 function charge(ok){S.streak=S.streak||0;S.sonar=S.sonar||0;if(!ok){S.streak=0;return}S.streak++;if(S.streak>=3){S.streak=0;S.sonar++;S.newSonar=1}}
 function addDrill(o){S.drill=S.drill||[];if(!S.drill.some(d=>d.eq===o.eq))S.drill.push(o)}
 function checkAns(o,g){
@@ -625,12 +767,13 @@ function stamp(word,sub,kind){
 function strike(tgt,r,c,p){
   const B=S[tgt],at=shipAt(tgt,r,c);B.shots[r+","+c]=at?"hit":"miss";norm(B);
   if(at)boom(p,$(tgt+"Board"));else splash(p);
-  const mine=tgt==="foe",who=L?"Your opponent":"The enemy",facts=qmode==="facts",f=facts?`${fv(r)} × ${fv(c)} = ${fv(r)*fv(c)}`:`Row ${fv(r)}, column ${fv(c)}`,loc=facts?`${fv(r)} × ${fv(c)}`:`row ${fv(r)}, column ${fv(c)}`;
+  const mine=tgt==="foe",down=at&&sunk(at.s);if(down){sfx("sunk");if(!mine)sfx("alarm")}
+  const who=L?"Your opponent":"The enemy",facts=qmode==="facts",f=facts?`${fv(r)} × ${fv(c)} = ${fv(r)*fv(c)}`:`Row ${fv(r)}, column ${fv(c)}`,loc=facts?`${fv(r)} × ${fv(c)}`:`row ${fv(r)}, column ${fv(c)}`;
   if(mine)at&&sunk(at.s)?stamp("SUNK!","You sank their "+at.s.n,"sunk"):at?stamp("HIT!",f,"hit"):stamp("MISS",f,"miss");
   if(at&&sunk(at.s))say(mine?`Direct hit! You sank their ${at.s.n}!`:`${who} sank your ${at.s.n}!`,!mine);
   else if(at)say(mine?`Hit! ${f}. Something is out there!`:`${who} hit your ${at.s.n} at ${loc}!`,!mine);
   else say(mine?`Splash! ${f} was empty water.`:`${who} missed at ${loc}.`,!mine);
-  if(mine&&S.newSonar){S.newSonar=0;say($("msg").textContent+" 3 in a row: you earned a sonar scan! Tap Sonar scans at the top to use it.");const g=run;setTimeout(()=>run===g&&stamp("SONAR READY","Tap Sonar scans to use it","contact"),1600)}
+  if(mine&&S.newSonar){S.newSonar=0;say($("msg").textContent+" 3 in a row: you earned a sonar scan! Tap Sonar scans at the top to use it.");const g=run;setTimeout(()=>run===g&&(sfx("charged"),stamp("SONAR READY","Tap Sonar scans to use it","contact")),1600)}
   render();return at;
 }
 const narrow=()=>innerWidth<980;
@@ -716,7 +859,7 @@ function submitWord(){
   if(wv===""||wv===".")return;
   const {r,c}=pending,g=parseFloat(wv);S.tries++;S.started=true;
   const {ok,msg}=checkAns(wp,g);charge(ok);
-  if(ok){S.right++;closeQ();return L?liveFire(r,c):cpuFire("me",r,c)}
+  if(ok){S.right++;sfx("right");closeQ();return L?liveFire(r,c):cpuFire("me",r,c)}
   if(!S.practice.includes(wp.eq))S.practice.push(wp.eq);addDrill({...wp});
   $("qWrongTxt").textContent=msg+" Your missile misfired!";
   $("qAsk").hidden=true;$("qWrong").hidden=false;$("qGo").focus();render();
@@ -736,6 +879,7 @@ function showEq(){
   const g=$("goKey"),last=vals.every(v=>v!=="");g.textContent=last||idx===2?"Fire":"Next";g.setAttribute("aria-label",g.textContent);
 }
 function openQ(r,c){
+  sfx("lock");
   pending={r,c};vals=["","",""];idx=0;
   const w=qmode==="word";$("eqRow").hidden=w;$("wpBox").hidden=!w;$("wpFire").hidden=!w;setPad(w);
   $("qLead").textContent=w?"Target locked. Solve the word problem to fire!":"Target locked. Write the equation, then solve it!";
@@ -747,6 +891,7 @@ function openQ(r,c){
 function closeQ(){hush();$("qVeil").hidden=true;pending=null;hl();render()}
 function key(k){
   if(!pending||!$("qWrong").hidden)return;
+  if(k!=="go")sfx("key");
   if(qmode==="word"){
     if(k==="⌫")wv=wv.slice(0,-1);else if(k==="go")return submitWord();
     else if(k==="."){if(!wv.includes("."))wv+=wv?".":"0."}else if(wv.replace(".","").length<7)wv+=k;
@@ -766,7 +911,7 @@ function submit(){
   const {r,c}=pending,R=fv(r),C=fv(c),ans=R*C,[a,b,p]=vals.map(Number);S.tries++;S.started=true;
   const eqOk=a===R&&b===C;
   charge(eqOk&&p===ans);
-  if(eqOk&&p===ans){S.right++;closeQ();return L?liveFire(r,c):cpuFire("me",r,c)}
+  if(eqOk&&p===ans){S.right++;sfx("right");closeQ();return L?liveFire(r,c):cpuFire("me",r,c)}
   const f=`${R} × ${C} = ${ans}`;if(!S.practice.includes(f))S.practice.push(f);addDrill({fact:1,t:`${R} × ${C} = ?`,a:ans,eq:f,pre:"",unit:""});
   $("qWrongTxt").textContent=eqOk?`Good equation, but ${f}. Your missile misfired!`:`Row first, then column: the equation is ${R} × ${C}, and ${f}. Your missile misfired!`;
   $("qAsk").hidden=true;$("qWrong").hidden=false;$("qGo").focus();render();
@@ -826,20 +971,20 @@ $("meBoard").addEventListener("click",e=>{
   const r=+b.dataset.r,c=+b.dataset.c;
   if(anchor){
     const fit=candCache.find(cs=>{const [x,y]=cs[cs.length-1];return x===r&&y===c});
-    if(fit){const placed=SHIPS[sel][0];S.me.ships.push({n:placed,cells:fit,hits:0});anchor=null;sel=nextSel();render();
+    if(fit){const placed=SHIPS[sel][0];S.me.ships.push({n:placed,cells:fit,hits:0});anchor=null;sel=nextSel();render();sfx("place");
       return say(sel==null?"Fleet deployed! Press Ready when you like your layout.":`${placed} placed! Now place your ${SHIPS[sel][0]} (${SHIPS[sel][1]} squares).`)}
     if(anchor[0]===r&&anchor[1]===c){anchor=null;render();return say("Pick the first square again.")}
   }
   const owner=S.me.ships.find(s=>s.cells.some(([a,x])=>a===r&&x===c));
   if(owner){pickUp(owner.n);sel=SHIPS.findIndex(([n])=>n===owner.n);anchor=null;render();return say(`Picked up your ${owner.n}. Tap its new first square.`)}
   if(sel==null)return say("All ships placed. Tap a ship to move it, or press Ready.");
-  anchor=[r,c];
+  anchor=[r,c];sfx("tap");
   if(!cands(anchor).length){anchor=null;render();return say(`Not enough room for the ${SHIPS[sel][0]} there. Try another square.`)}
   render();say(`Now tap a gold square to choose where your ${SHIPS[sel][0]} ends.`);
 });
-$("dpRandom").onclick=()=>{S.me.ships=place();anchor=null;sel=null;render();say("Ships placed at random. Tap a ship to move it, or press Ready.")};
+$("dpRandom").onclick=()=>{sfx("place");S.me.ships=place();anchor=null;sel=null;render();say("Ships placed at random. Tap a ship to move it, or press Ready.")};
 $("dpClear").onclick=()=>{S.me.ships=[];anchor=null;sel=0;render();say("Board cleared. Pick a ship, then tap its first square.")};
-$("dpReady").onclick=()=>{if(S.me.ships.length<SHIPS.length)return;S.setup=false;anchor=null;norm(S.me);render();if(wantLive)openLive();else{look("foe");say("Battle stations! Tap a square in enemy waters to fire.")}};
+$("dpReady").onclick=()=>{if(S.me.ships.length<SHIPS.length)return;S.setup=false;anchor=null;norm(S.me);render();if(wantLive){sfx("tap");openLive()}else{sfx("ready");look("foe");say("Battle stations! Tap a square in enemy waters to fire.")}};
 $("restart").onclick=()=>{if(L)return leaveLive(true);if(busy&&!S.over)return;start({})};
 const setupMsg=()=>say(wantLive?"Live battle: place your ships, then press Ready to find an opponent.":"Deploy your fleet: pick a ship, then tap squares on your board.");
 $("again").onclick=()=>{if(L){leaveLive(false);wantLive=true;render();setupMsg()}else start({})};
@@ -847,7 +992,7 @@ $("mCpu").onclick=()=>{if(L)return leaveLive(true);if(!wantLive)return;wantLive=
 $("mLive").onclick=()=>{if(L)return;if(!S.setup)start({});wantLive=true;render();look("me");setupMsg()};
 
 function end(win,why){
-  S.over=win?"win":"lose";busy=false;if(L)unplug(L);
+  S.over=win?"win":"lose";busy=false;if(L)unplug(L);sfx(S.over);hold=AC?AC.currentTime+(soundOn?2.5:.6):0;
   $("endTitle").textContent=win?"Victory at sea!":"Your fleet sank!";
   $("endTxt").textContent=(why?why+" ":"")+`You answered ${S.right} of ${S.tries} ${qmode==="word"?"problems":"facts"} correctly.`+(S.practice.length?(qmode==="word"?" Problems to practice:":" Facts to practice:"):" Every answer was perfect!");
   $("endPractice").innerHTML=S.practice.length?`<div class="practice">${S.practice.map(f=>`<span>${f}</span>`).join("")}</div>`:"";
@@ -987,7 +1132,7 @@ async function applyG(l,G){
   let turnMsg="Your turn. Tap a square in your opponent's waters.";
   if(first){
     const ships=unpackShips(op&&op.s);if(!ships){leaveLive(true);return say("That battle didn't load right. Try a new one.",true)}
-    S.foe={ships,shots:{},color:op.cl};$("liveVeil").hidden=true;
+    if(!l.back)sfx("ready");S.foe={ships,shots:{},color:op.cl};$("liveVeil").hidden=true;
     const mine=G.tn===l.me;say(l.back?"You're back in the battle! "+whoseTurn(l):mine?"Battle on! You fire first. Tap a square.":"Battle on! Your opponent fires first.",!mine);
     if(mine)look("foe");
   }
@@ -1004,7 +1149,7 @@ async function applyG(l,G){
   S.me.shots=unpackShots(me,S.me.ships);S.foe.shots=unpackShots(op,S.foe.ships);norm(S.me);norm(S.foe);
   S.turn=G.tn===l.me?"me":"foe";busy=false;render();
   if(G.st==="end")return end(G.wn===l.me);
-  if(S.turn==="me"&&last&&last.by===l.op&&turnMsg&&!(first&&l.back)){look("foe");say(turnMsg)}
+  if(S.turn==="me"&&last&&last.by===l.op&&turnMsg&&!(first&&l.back)){sfx("turn");look("foe");say(turnMsg)}
 }
 function move(l,a,x,more){
   const k=(l.R.l?l.R.l.k:0)+1;l.seen=k;S.turn="foe";
@@ -1068,7 +1213,7 @@ document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>homePart("home
 $("goSolo").onclick=()=>{wantLive=false;start({});showGame()};
 $("goLive").onclick=()=>{wantLive=true;start({});showGame()};
 $("lFull").onclick=()=>setLen(false);$("lQuick").onclick=()=>setLen(true);
-$("muteBtn").onclick=()=>setSound(!soundOn);
+document.querySelectorAll(".sndBtn").forEach(b=>b.onclick=()=>setSound(!soundOn));document.querySelectorAll(".musBtn").forEach(b=>b.onclick=()=>setMusic(!musicOn));
 $("sonarBtn").onclick=()=>{
   if(arming){arming=false;render();return say("Sonar put away. Tap a square to fire.")}
   if(!(S.sonar>0)||S.over||S.setup)return;
@@ -1079,7 +1224,7 @@ function scan(r,c){
   arming=false;S.sonar--;
   let hit=false;for(let x=r-1;x<=r+1;x++)for(let y=c-1;y<=c+1;y++)if(x>=0&&y>=0&&x<N&&y<N&&shipAt("foe",x,y)&&S.foe.shots[x+","+y]!=="hit")hit=true;
   (S.scans=S.scans||[]).push({r,c,hit});foe.querySelectorAll(".scanprev").forEach(x=>x.classList.remove("scanprev"));sfx("ping");const p=center(cellEl("foe",r,c));[0,250,500].forEach(d=>setTimeout(()=>add("ping",p),d));
-  const g=run;setTimeout(()=>{if(run!==g)return;render();stamp(hit?"CONTACT!":"ALL CLEAR",hit?"A ship is hiding in this area":"No ships hiding here",hit?"contact":"miss");say(hit?"Contact! A ship is hiding in the glowing area. Your turn: pick a square to fire.":"All clear: no ships in that area. Your turn: pick a square to fire.")},700);
+  const g=run;setTimeout(()=>{if(run!==g)return;render();sfx(hit?"contact":"clear");stamp(hit?"CONTACT!":"ALL CLEAR",hit?"A ship is hiding in this area":"No ships hiding here",hit?"contact":"miss");say(hit?"Contact! A ship is hiding in the glowing area. Your turn: pick a square to fire.":"All clear: no ships in that area. Your turn: pick a square to fire.")},700);
   render();
 }
 /* ---------- repair drill ---------- */
@@ -1093,6 +1238,7 @@ function dshow(){
 }
 function dkey(k){
   if(!dcur)return;
+  if(k!=="go")sfx("key");
   if(k==="⌫")dv=dv.slice(0,-1);else if(k==="go")return dcheck();
   else if(k==="."){if(!dv.includes("."))dv+=dv?".":"0."}else if(dv.replace(".","").length<7)dv+=k;
   $("drAns").textContent=dv;
@@ -1126,7 +1272,7 @@ function start(data){
 window.claude?.hot?.snapshot?.(()=>L?{live:true}:S);
 const boot=d=>{start(d);if(d&&d.me&&d.foe&&!d.live)showGame()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-setSound(soundOn);
+drawSnd();
 resume();
 }
 </script>
