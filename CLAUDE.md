@@ -164,7 +164,7 @@ first.
 
 ## Factor Fleet ([factor-fleet/index.html](factor-fleet/index.html))
 
-~1,300 lines, modern JS. It began as a Claude artifact. Firebase is used only for
+~1,350 lines, modern JS. It began as a Claude artifact. Firebase is used only for
 Live battle, and the SDK is lazy-loaded when a student hosts, joins, or reloads
 during one.
 
@@ -183,9 +183,17 @@ during one.
   from what's on screen. Music and sound have separate buttons, both on by default,
   and nothing plays until the first tap (`unlock()`). Music gets quieter and muffled
   while a question is open and during Read aloud.
-- Only preferences are saved: `ffLen`, `ffSfx`, `ffMusic`, `ffColor`, `ffQ` in
-  `localStorage`, plus `ffLive` in `sessionStorage` to rejoin after a reload.
-  There is no student progress.
+- **Tricky facts and bonus squares:** `ffFacts` (`{"7x8":2}`) remembers missed
+  facts. `pickBonus()` stars 3 or 4 squares with those facts first, then common hard
+  ones, and a right answer there earns a sonar scan. Times facts only. This stays on
+  the device and is never sent in a live battle.
+- **Computer levels** (`ffCpu`): `easy` guesses more and sometimes misfires, `medium`
+  searches next to hits, `hard` uses `bestGuess()`. None of them peek at ship spots.
+- **Solo battles are saved** to `ffSave` after every move with whose turn is next, and
+  the title screen offers "Continue battle". Anything added to `S` must survive JSON
+  and tolerate being missing from an older save.
+- Preferences: `ffLen`, `ffSfx`, `ffMusic`, `ffColor`, `ffQ`, `ffCpu` in
+  `localStorage`, plus `ffLive` in `sessionStorage` to rejoin a live battle.
 
 ## Missing Work Checklist ([index.html](index.html))
 

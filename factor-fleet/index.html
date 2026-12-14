@@ -36,6 +36,8 @@ h1{font:400 clamp(28px,4vw,40px)/1.05 "Black Ops One","Atkinson Hyperlegible Nex
 .snds .no{display:none;stroke:var(--hit);stroke-width:2.6;stroke-linecap:round}
 .snds [aria-pressed=false]{color:var(--dim)}.snds [aria-pressed=false] svg{color:var(--dim)}.snds [aria-pressed=false] .no{display:inline}
 .snds.hud span{display:none}
+#home>.back{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 14px);left:max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px;font:400 15px "Black Ops One",Verdana,serif;letter-spacing:.03em;padding:10px 14px;background:rgba(4,12,7,.7);text-decoration:none}
+@media(max-width:480px){#home>.snds span{display:none}}
 #home>.snds{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(16px,env(safe-area-inset-right,0px))}
 #game{position:relative;z-index:1}
 #ocean{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 42%,#0b2414 0%,#050d07 45%,#000 85%)}
@@ -64,7 +66,7 @@ h1{font:400 clamp(28px,4vw,40px)/1.05 "Black Ops One","Atkinson Hyperlegible Nex
 @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 body.ingame #ocean .swim,body.ingame #ocean .jelly{opacity:.4}
 body.ingame #ocean .sweep,body.ingame #ocean .radar{display:none}
-#home{position:relative;z-index:1;min-height:100svh;display:grid;place-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 76px) max(5vw,16px) 150px}
+#home{position:relative;z-index:1;overflow-x:clip;min-height:100svh;display:grid;place-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 76px) max(5vw,16px) 150px}
 .homeIn{position:relative;width:min(760px,100%);display:grid;justify-items:center;gap:14px}
 .sonar{position:absolute;left:50%;top:130px;width:0;height:0}
 .sonar i{position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;border:2px solid rgba(57,255,136,.5);animation:ping 4.5s ease-out infinite;opacity:0}
@@ -139,6 +141,9 @@ h2 small{font:14px ABeeZee,Verdana,serif;color:var(--dim)}
 .cell{position:relative;z-index:2;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:#fff;padding:0;font:clamp(11px,1.5vw,15px)/1 ABeeZee,Verdana,serif;display:grid;place-items:center}
 #foeBoard .cell{cursor:crosshair}
 #foeBoard .cell:hover:not(.hit):not(.miss),.cell.aim{background:rgba(57,255,136,.22);box-shadow:inset 0 0 0 2px var(--gold)}
+.cell.bonus{background:rgba(255,210,63,.16);box-shadow:inset 0 0 0 2px rgba(255,210,63,.75);animation:bonus 1.5s ease-in-out infinite alternate}
+.star{color:#ffd23f;font-size:clamp(14px,2vw,22px);text-shadow:0 0 8px rgba(255,210,63,.8);pointer-events:none}
+@keyframes bonus{to{background:rgba(255,210,63,.34)}}
 .cell:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .hull{position:absolute;background:linear-gradient(var(--hull1),var(--hull2));animation:bob 3s ease-in-out infinite}
 .hull.h{top:24%;bottom:24%;left:-1px;right:-1px}
@@ -275,24 +280,26 @@ body.setup #meBoard .cell{cursor:pointer}
 @keyframes ring{to{transform:scale(4,2.4);opacity:0}}
 .drop{position:absolute;width:6px;height:9px;margin:-4px -3px;border-radius:50%;background:#d7ffe5;animation:drop .75s ease-in forwards}
 @keyframes drop{0%{transform:translate(0,0)}45%{transform:translate(calc(var(--dx)*.6),var(--up))}100%{transform:translate(var(--dx),12px);opacity:0}}
-@media(prefers-reduced-motion:reduce){.scan.contact,.sea::before,.sea::after,.swell i,.hull,.flame g,.cell.hit::after,.dots::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.cell.bonus,.scan.contact,.sea::before,.sea::after,.swell i,.hull,.flame g,.cell.hit::after,.dots::after{animation:none}}
 </style>
 </head>
 <body>
 <div id="ocean" aria-hidden="true"></div>
 <section id="home">
+  <a class="btn ghost back" href="../home/"><span aria-hidden="true">←</span> SilvaSite</a>
   <div class="snds"><button class="btn ghost musBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><ellipse cx="6.5" cy="18" rx="3" ry="2.4" fill="currentColor"/><ellipse cx="16.5" cy="16" rx="3" ry="2.4" fill="currentColor"/><path class="no" d="M3 3l18 18"/></svg><span></span></button><button class="btn ghost sndBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="no" d="M3 3l18 18"/></svg><span></span></button></div>
   <div class="homeIn">
     <div class="sonar" aria-hidden="true"><i></i><i></i><i></i></div>
     <p class="tag">Multiplication Battleship</p>
     <div class="logo" role="heading" aria-level="1">Factor<b>Fleet</b></div>
     <p class="brief">Every square hides a times fact. Write the equation, solve it, and fire. Sink the enemy fleet to win.</p>
-    <div class="homeBtns" id="homeMain"><button class="btn huge" id="startBtn">Start mission</button><button class="btn ghost" id="howBtn">How to play</button></div>
+    <div class="homeBtns" id="homeMain"><button class="btn" id="contBtn" hidden></button><button class="btn huge" id="startBtn">Start mission</button><button class="btn ghost" id="howBtn">How to play</button></div>
     <div class="homeBtns" id="homeModes" hidden>
       <p class="panelH">Choose your mission</p>
       <div class="opts">
         <div class="optrow"><span>Challenge</span><div class="mode challenge" role="group" aria-label="Challenge type"><button id="cFacts" aria-pressed="true">Times facts</button><button id="cWord" aria-pressed="false">Word problems</button></div></div>
         <div class="optrow"><span>Length</span><div class="mode challenge" role="group" aria-label="Game length"><button id="lFull" aria-pressed="true">Full battle</button><button id="lQuick" aria-pressed="false">Quick mission</button></div></div>
+        <div class="optrow"><span>Computer</span><div class="mode challenge" role="group" aria-label="Computer level"><button id="cpE" aria-pressed="false">Easy</button><button id="cpM" aria-pressed="true">Medium</button><button id="cpH" aria-pressed="false">Hard</button></div></div>
       </div>
       <div class="missions">
         <button class="mission" id="goSolo"><i class="micon" data-icon="sub"></i><strong>Solo mission</strong><span>Battle the computer's fleet</span></button>
@@ -302,7 +309,7 @@ body.setup #meBoard .cell{cursor:pointer}
     </div>
     <div class="homeBtns" id="homeHow" hidden>
       <p class="panelH">How to play</p>
-      <ol class="howlist"><li><b>Deploy</b> your ships on your board. Full battle has 5 ships on a 12 × 12 sea. Quick mission has 3 ships on a smaller sea with the 5s through 12s.</li><li><b>Pick a square</b> in enemy waters. Its row and column are your factors.</li><li><b>Solve the challenge.</b> In Times facts, write the row × column equation and its answer. In Word problems, solve the problem hiding in that square.</li><li><b>Correct?</b> Your missile launches. A mistake means a misfire!</li><li><b>Get 3 right in a row</b> to earn a sonar scan. It shows if a ship is hiding in a 3 × 3 area, and it does not use your turn.</li><li><b>Sink every enemy ship</b> before they sink yours. Then do the repair drill to fix your misses.</li></ol>
+      <ol class="howlist"><li><b>Deploy</b> your ships on your board. Full battle has 5 ships on a 12 × 12 sea. Quick mission has 3 ships on a smaller sea with the 5s through 12s.</li><li><b>Pick a square</b> in enemy waters. Its row and column are your factors.</li><li><b>Solve the challenge.</b> In Times facts, write the row × column equation and its answer. In Word problems, solve the problem hiding in that square.</li><li><b>Correct?</b> Your missile launches. A mistake means a misfire!</li><li><b>Get 3 right in a row</b> to earn a sonar scan. It shows if a ship is hiding in a 3 × 3 area, and it does not use your turn.</li><li><b>Go for the stars!</b> In Times facts, starred squares hold your trickiest facts. Get one right to earn a sonar scan.</li><li><b>Sink every enemy ship</b> before they sink yours. Then do the repair drill to fix your misses.</li><li><b>Live battle:</b> Play a classmate on another device. You both pick the same length. One player hosts and gets two secret pictures. The other player taps the same two pictures to join.</li></ol>
       <button class="btn" data-back>Got it</button>
     </div>
   </div>
@@ -626,6 +633,22 @@ function checkAns(o,g){
   }
   return {ok:Math.abs(g-o.a)<1e-6,msg:`Not quite. ${o.eq}${u}.`};
 }
+/* ---------- tricky facts and bonus squares ----------
+   ffFacts remembers missed facts on this device only, like {"7x8":2}. A miss adds 2 and a right answer takes 1 away,
+   so a fact has to be right twice to drop off. Bonus squares use those facts first, then common hard ones. */
+const HARD=["6x7","6x8","6x9","7x7","7x8","7x9","8x8","8x9","4x7","4x8","6x12","7x12","8x12","9x12"];
+const tricky=()=>{const t=store.get("localStorage","ffFacts");return t&&typeof t==="object"&&!Array.isArray(t)?t:{}};
+function learn(a,b,d){const t=tricky(),k=Math.min(a,b)+"x"+Math.max(a,b),v=Math.min(6,(+t[k]||0)+d);if(v>0)t[k]=v;else delete t[k];store.set("localStorage","ffFacts",t)}
+function pickBonus(){
+  S.bonus={};if(qmode!=="facts")return;
+  const t=tricky(),mix=a=>a.map(k=>[k,Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]),mine=mix(Object.keys(t)).sort((a,b)=>t[b]-t[a]);
+  let left=quick?3:4;
+  for(const k of new Set([...mine,...mix(HARD)])){
+    const [a,b]=k.split("x").map(Number),[r,c]=(Math.random()<.5?[a,b]:[b,a]).map(x=>x-1-OFF);
+    if(left&&r>=0&&c>=0&&r<N&&c<N&&!S.foe.shots[r+","+c]){S.bonus[r+","+c]=1;left--}
+  }
+}
+
 let S,run=0,busy=false,pending=null,vals=["","",""],idx=0,L=null,color=store.get("localStorage","ffColor")||0,sel=0,anchor=null,wantLive=false,candCache=[],qmode=store.get("localStorage","ffQ")==="word"?"word":"facts",wv="",wp=null;
 
 function place(){
@@ -679,10 +702,12 @@ function render(){
     const B=S[side];
     $(side+"Board").querySelectorAll(".cell").forEach(el=>{
       const r=+el.dataset.r,c=+el.dataset.c,shot=B.shots[r+","+c],at=shipAt(side,r,c);
-      let h="";
+      const star=side==="foe"&&!shot&&!S.setup&&S.bonus&&S.bonus[r+","+c];
+      let h=star?'<span class="star">★</span>':"";
+      if(side==="foe")el.setAttribute("aria-label",`Row ${fv(r)}, column ${fv(c)}${star?", bonus target":""}`);
       if(shot==="hit")h+=FLAME;
       if(shot&&qmode==="facts")h+=`<span class="n">${fv(r)*fv(c)}</span>`;
-      el.className="cell"+(shot?" "+shot:"")+(pending&&side==="foe"&&pending.r===r&&pending.c===c?" aim":"")+(side==="me"?setupCls(r,c):"");
+      el.className="cell"+(shot?" "+shot:"")+(star?" bonus":"")+(pending&&side==="foe"&&pending.r===r&&pending.c===c?" aim":"")+(side==="me"?setupCls(r,c):"");
       el.innerHTML=h;
     });
     const sea=$(side+"Board").querySelector(".sea");let lay=sea.querySelector(".ships");
@@ -773,12 +798,24 @@ function strike(tgt,r,c,p){
   if(at&&sunk(at.s))say(mine?`Direct hit! You sank their ${at.s.n}!`:`${who} sank your ${at.s.n}!`,!mine);
   else if(at)say(mine?`Hit! ${f}. Something is out there!`:`${who} hit your ${at.s.n} at ${loc}!`,!mine);
   else say(mine?`Splash! ${f} was empty water.`:`${who} missed at ${loc}.`,!mine);
-  if(mine&&S.newSonar){S.newSonar=0;say($("msg").textContent+" 3 in a row: you earned a sonar scan! Tap Sonar scans at the top to use it.");const g=run;setTimeout(()=>run===g&&(sfx("charged"),stamp("SONAR READY","Tap Sonar scans to use it","contact")),1600)}
+  if(mine&&S.newSonar){const why=S.newSonar;S.newSonar=0;say($("msg").textContent+(why===3?" Bonus target and 3 in a row: you earned 2 sonar scans!":why===2?" Bonus target: you earned a sonar scan!":" 3 in a row: you earned a sonar scan!")+" Tap Sonar scans at the top to use it.");const g=run;setTimeout(()=>run===g&&(sfx("charged"),stamp("SONAR READY","Tap Sonar scans to use it","contact")),1600)}
   render();return at;
 }
 const narrow=()=>innerWidth<980;
 const look=side=>{if(narrow())$(side+"Board").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"})};
 const myBody=()=>(COLORS[color]||COLORS[0])[1];
+
+/* ---------- saved solo battle ----------
+   Saved after every move with whose turn is next, so a reload or a trip Home can be picked up from the title screen. */
+function save(turn){if(!L&&!S.setup&&!S.over)store.set("localStorage","ffSave",{S:{...S,turn},quick,qmode,cpu})}
+function drop(){store.set("localStorage","ffSave",null);drawContinue()}
+function saved(){const d=store.get("localStorage","ffSave"),n=d&&d.quick?QUICK.length:FULL.length;return d&&d.S&&["me","foe"].every(k=>d.S[k]&&d.S[k].shots&&Array.isArray(d.S[k].ships)&&d.S[k].ships.length===n)?d:null}
+function drawContinue(){const d=saved();$("contBtn").hidden=!d;if(d){const n=d.S.foe.ships.filter(s=>!sunk(s)).length;$("contBtn").textContent=`Continue battle (${n} enemy ship${n===1?"":"s"} left)`}}
+$("contBtn").onclick=()=>{
+  const d=saved();if(!d)return drawContinue();
+  const turn=d.S.turn;wantLive=false;quick=!!d.quick;setQ(d.qmode==="word"?"word":"facts");setCpu(["easy","hard"].includes(d.cpu)?d.cpu:"medium");
+  start(d.S);showGame();if(turn==="foe")cpuTurn();else look("foe");
+};
 
 /* ---------- computer game ---------- */
 /* run goes up when a game starts or the player goes Home. A shot still in the air checks it and
@@ -792,15 +829,34 @@ async function cpuFire(att,r,c){
     if(at&&sunk(at.s)){S.ai=[];for(const s of S.me.ships)if(!sunk(s))for(const [a,b] of s.cells)if(S.me.shots[a+","+b]==="hit")nb(a,b)}
     else if(at)nb(r,c);
   }
-  if(S[tgt].ships.every(sunk)){await wait(900);return run===g&&end(att==="me")}
-  await wait(1100);if(run!==g)return;
+  if(S[tgt].ships.every(sunk)){drop();await wait(900);return run===g&&end(att==="me")}
+  save(att==="me"?"foe":"me");await wait(1100);if(run!==g)return;
   if(att==="me")cpuTurn();else myTurn();
+}
+/* how well the computer aims. Easy: often guesses and sometimes misfires. Medium: searches next to its hits.
+   Hard: works out where the ships that are left could fit. It only uses what it has seen, never your ship spots. */
+let cpu=["easy","hard"].includes(store.get("localStorage","ffCpu"))?store.get("localStorage","ffCpu"):"medium";
+function setCpu(v){cpu=v;store.set("localStorage","ffCpu",v);for(const [id,k] of [["cpE","easy"],["cpM","medium"],["cpH","hard"]])$(id).setAttribute("aria-pressed",k===v)}
+for(const [id,k] of [["cpE","easy"],["cpM","medium"],["cpH","hard"]])$(id).onclick=()=>setCpu(k);
+setCpu(cpu);
+function bestGuess(){
+  const shots=S.me.shots,gone=new Set(S.me.ships.filter(sunk).flatMap(s=>s.cells.map(String))),score={};
+  const isHit=k=>shots[k]==="hit"&&!gone.has(k),hunting=Object.keys(shots).some(isHit);
+  for(const s of S.me.ships)if(!sunk(s))for(const [dr,dc] of [[0,1],[1,0]])for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const ks=s.cells.map((_,i)=>(r+dr*i)+","+(c+dc*i));
+    if(r+dr*(ks.length-1)>=N||c+dc*(ks.length-1)>=N||ks.some(k=>shots[k]&&!isHit(k)))continue;
+    const hits=ks.filter(isHit).length;if(hunting&&!hits)continue;
+    for(const k of ks)if(!shots[k])score[k]=(score[k]||0)+(hits?hits**3:1);
+  }
+  const top=Math.max(...Object.values(score)),best=Object.keys(score).filter(k=>score[k]===top);
+  return best.length?best[rand(best.length)].split(",").map(Number):null;
 }
 async function cpuTurn(){
   const g=run;S.turn="foe";busy=true;say("The enemy is taking aim…",true);look("me");
   await wait(900);if(run!==g)return;
-  let t;
-  while(S.ai.length&&!t){const [a,b]=S.ai.pop();if(!S.me.shots[a+","+b])t=[a,b]}
+  if(cpu==="easy"&&Math.random()<.2){sfx("misfire");save("me");myTurn();return say("The enemy's missile misfired! Your turn.")}
+  let t=cpu==="hard"?bestGuess():null;
+  if(cpu!=="easy"||Math.random()<.5)while(S.ai.length&&!t){const [a,b]=S.ai.pop();if(!S.me.shots[a+","+b])t=[a,b]}
   if(!t){const open=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!S.me.shots[r+","+c])open.push([r,c]);t=open[rand(open.length)]}
   cpuFire("foe",t[0],t[1]);
 }
@@ -862,7 +918,7 @@ function submitWord(){
   if(ok){S.right++;sfx("right");closeQ();return L?liveFire(r,c):cpuFire("me",r,c)}
   if(!S.practice.includes(wp.eq))S.practice.push(wp.eq);addDrill({...wp});
   $("qWrongTxt").textContent=msg+" Your missile misfired!";
-  $("qAsk").hidden=true;$("qWrong").hidden=false;$("qGo").focus();render();
+  $("qAsk").hidden=true;$("qWrong").hidden=false;$("qGo").focus();render();save("foe");
   stamp("MISFIRE!",wp.eq,"misfire");
 }
 function setQ(mode){qmode=mode;store.set("localStorage","ffQ",mode);$("cFacts").setAttribute("aria-pressed",mode==="facts");$("cWord").setAttribute("aria-pressed",mode==="word")}
@@ -882,7 +938,7 @@ function openQ(r,c){
   sfx("lock");
   pending={r,c};vals=["","",""];idx=0;
   const w=qmode==="word";$("eqRow").hidden=w;$("wpBox").hidden=!w;$("wpFire").hidden=!w;setPad(w);
-  $("qLead").textContent=w?"Target locked. Solve the word problem to fire!":"Target locked. Write the equation, then solve it!";
+  $("qLead").textContent=S.bonus&&S.bonus[r+","+c]?"Bonus target! Get it right to earn a sonar scan.":w?"Target locked. Solve the word problem to fire!":"Target locked. Write the equation, then solve it!";
   if(w){wp=makeWP(r,c);wv="";$("wpText").textContent=wp.t;$("wpPre").textContent=wp.pre;$("wpUnit").textContent=wp.unit;$("wpSpeak").hidden=!canSpeak}
   $("qTarget").innerHTML=`Row <b>${fv(r)}</b>, Column <b>${fv(c)}</b>`;
   $("qAsk").hidden=false;$("qWrong").hidden=true;$("qVeil").hidden=false;showEq();render();hl(r,c);
@@ -911,10 +967,12 @@ function submit(){
   const {r,c}=pending,R=fv(r),C=fv(c),ans=R*C,[a,b,p]=vals.map(Number);S.tries++;S.started=true;
   const eqOk=a===R&&b===C;
   charge(eqOk&&p===ans);
-  if(eqOk&&p===ans){S.right++;sfx("right");closeQ();return L?liveFire(r,c):cpuFire("me",r,c)}
-  const f=`${R} × ${C} = ${ans}`;if(!S.practice.includes(f))S.practice.push(f);addDrill({fact:1,t:`${R} × ${C} = ?`,a:ans,eq:f,pre:"",unit:""});
+  /* flipping the factors is an equation mistake, not a fact they don't know */
+  if(p!==ans)learn(R,C,2);else if(eqOk)learn(R,C,-1);
+  if(eqOk&&p===ans){if(S.bonus&&S.bonus[r+","+c]){delete S.bonus[r+","+c];S.sonar++;S.newSonar=(S.newSonar||0)+2}S.right++;sfx("right");closeQ();return L?liveFire(r,c):cpuFire("me",r,c)}
+  const f=`${R} × ${C} = ${ans}`;if(!S.practice.includes(f))S.practice.push(f);addDrill({fact:1,t:`${R} × ${C} = ?`,a:ans,eq:f,pre:"",unit:"",f:[R,C]});
   $("qWrongTxt").textContent=eqOk?`Good equation, but ${f}. Your missile misfired!`:`Row first, then column: the equation is ${R} × ${C}, and ${f}. Your missile misfired!`;
-  $("qAsk").hidden=true;$("qWrong").hidden=false;$("qGo").focus();render();
+  $("qAsk").hidden=true;$("qWrong").hidden=false;$("qGo").focus();render();save("foe");
   stamp("MISFIRE!",f,"misfire");
 }
 $("pad").addEventListener("click",e=>{const b=e.target.closest("button");if(b)key(b.dataset.k)});
@@ -984,8 +1042,8 @@ $("meBoard").addEventListener("click",e=>{
 });
 $("dpRandom").onclick=()=>{sfx("place");S.me.ships=place();anchor=null;sel=null;render();say("Ships placed at random. Tap a ship to move it, or press Ready.")};
 $("dpClear").onclick=()=>{S.me.ships=[];anchor=null;sel=0;render();say("Board cleared. Pick a ship, then tap its first square.")};
-$("dpReady").onclick=()=>{if(S.me.ships.length<SHIPS.length)return;S.setup=false;anchor=null;norm(S.me);render();if(wantLive){sfx("tap");openLive()}else{sfx("ready");look("foe");say("Battle stations! Tap a square in enemy waters to fire.")}};
-$("restart").onclick=()=>{if(L)return leaveLive(true);if(busy&&!S.over)return;start({})};
+$("dpReady").onclick=()=>{if(S.me.ships.length<SHIPS.length)return;S.setup=false;anchor=null;norm(S.me);render();if(wantLive){sfx("tap");openLive()}else{sfx("ready");pickBonus();render();save("me");look("foe");say("Battle stations! Tap a square in enemy waters to fire."+(qmode==="facts"?" Stars are bonus targets.":""))}};
+$("restart").onclick=()=>{if(L)return leaveLive(true);if(busy&&!S.over)return;if(!S.setup)drop();start({})};
 const setupMsg=()=>say(wantLive?"Live battle: place your ships, then press Ready to find an opponent.":"Deploy your fleet: pick a ship, then tap squares on your board.");
 $("again").onclick=()=>{if(L){leaveLive(false);wantLive=true;render();setupMsg()}else start({})};
 $("mCpu").onclick=()=>{if(L)return leaveLive(true);if(!wantLive)return;wantLive=false;$("liveVeil").hidden=true;render();if(S.setup)setupMsg();else myTurn()};
@@ -994,7 +1052,7 @@ $("mLive").onclick=()=>{if(L)return;if(!S.setup)start({});wantLive=true;render()
 function end(win,why){
   S.over=win?"win":"lose";busy=false;if(L)unplug(L);sfx(S.over);hold=AC?AC.currentTime+(soundOn?2.5:.6):0;
   $("endTitle").textContent=win?"Victory at sea!":"Your fleet sank!";
-  $("endTxt").textContent=(why?why+" ":"")+`You answered ${S.right} of ${S.tries} ${qmode==="word"?"problems":"facts"} correctly.`+(S.practice.length?(qmode==="word"?" Problems to practice:":" Facts to practice:"):" Every answer was perfect!");
+  $("endTxt").textContent=(why?why+" ":"")+(!S.tries?"":`You answered ${S.right} of ${S.tries} ${qmode==="word"?"problems":"facts"} correctly.`+(S.practice.length?(qmode==="word"?" Problems to practice:":" Facts to practice:"):" Every answer was perfect!"));
   $("endPractice").innerHTML=S.practice.length?`<div class="practice">${S.practice.map(f=>`<span>${f}</span>`).join("")}</div>`:"";
   $("again").textContent=L?"New live battle":"Play again";
   const nd=(S.drill||[]).length;$("drStart").hidden=!nd;$("drStart").textContent=`Repair drill (${nd} to fix)`;$("again").classList.toggle("ghost",!!nd);
@@ -1132,7 +1190,7 @@ async function applyG(l,G){
   let turnMsg="Your turn. Tap a square in your opponent's waters.";
   if(first){
     const ships=unpackShips(op&&op.s);if(!ships){leaveLive(true);return say("That battle didn't load right. Try a new one.",true)}
-    if(!l.back)sfx("ready");S.foe={ships,shots:{},color:op.cl};$("liveVeil").hidden=true;
+    if(!l.back)sfx("ready");S.foe={ships,shots:unpackShots(op,ships),color:op.cl};pickBonus();$("liveVeil").hidden=true;
     const mine=G.tn===l.me;say(l.back?"You're back in the battle! "+whoseTurn(l):mine?"Battle on! You fire first. Tap a square.":"Battle on! Your opponent fires first.",!mine);
     if(mine)look("foe");
   }
@@ -1204,9 +1262,9 @@ const VS=`<svg viewBox="0 0 200 80"><g>${SHIPI}</g><g transform="translate(200 0
   $("ocean").innerHTML=h;
   document.querySelectorAll(".micon").forEach(el=>el.outerHTML=el.dataset.icon==="sub"?SUB:VS);
 }
-function homePart(id){["homeMain","homeModes","homeHow"].forEach(x=>$(x).hidden=x!==id)}
+function homePart(id){drawContinue();document.querySelector(".brief").hidden=id!=="homeMain";["homeMain","homeModes","homeHow"].forEach(x=>$(x).hidden=x!==id)}
 function showGame(){$("home").hidden=true;$("game").hidden=false;document.body.classList.add("ingame");scrollTo(0,0)}
-function showHome(){run++;pend++;hush();if(L)leaveLive(true);["liveVeil","endVeil","qVeil","drVeil"].forEach(x=>$(x).hidden=true);$("game").hidden=true;$("home").hidden=false;document.body.classList.remove("ingame");homePart("homeMain");scrollTo(0,0)}
+function showHome(){run++;pend++;hush();if(L)leaveLive(true);["liveVeil","endVeil","qVeil","drVeil"].forEach(x=>$(x).hidden=true);$("stamp").hidden=true;$("game").hidden=true;$("home").hidden=false;document.body.classList.remove("ingame");homePart("homeMain");scrollTo(0,0)}
 $("startBtn").onclick=()=>{homePart("homeModes");$("goSolo").focus()};
 $("howBtn").onclick=()=>homePart("homeHow");
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>homePart("homeMain"));
@@ -1223,7 +1281,7 @@ $("sonarBtn").onclick=()=>{
 function scan(r,c){
   arming=false;S.sonar--;
   let hit=false;for(let x=r-1;x<=r+1;x++)for(let y=c-1;y<=c+1;y++)if(x>=0&&y>=0&&x<N&&y<N&&shipAt("foe",x,y)&&S.foe.shots[x+","+y]!=="hit")hit=true;
-  (S.scans=S.scans||[]).push({r,c,hit});foe.querySelectorAll(".scanprev").forEach(x=>x.classList.remove("scanprev"));sfx("ping");const p=center(cellEl("foe",r,c));[0,250,500].forEach(d=>setTimeout(()=>add("ping",p),d));
+  (S.scans=S.scans||[]).push({r,c,hit});save("me");foe.querySelectorAll(".scanprev").forEach(x=>x.classList.remove("scanprev"));sfx("ping");const p=center(cellEl("foe",r,c));[0,250,500].forEach(d=>setTimeout(()=>add("ping",p),d));
   const g=run;setTimeout(()=>{if(run!==g)return;render();sfx(hit?"contact":"clear");stamp(hit?"CONTACT!":"ALL CLEAR",hit?"A ship is hiding in this area":"No ships hiding here",hit?"contact":"miss");say(hit?"Contact! A ship is hiding in the glowing area. Your turn: pick a square to fire.":"All clear: no ships in that area. Your turn: pick a square to fire.")},700);
   render();
 }
@@ -1247,6 +1305,7 @@ function dcheck(){
   if(dv===""||dv===".")return;
   const {ok,msg}=checkAns(dcur,parseFloat(dv));
   if(ok){
+    if(dcur.f)learn(dcur.f[0],dcur.f[1],-1);
     dq.shift();S.drill=S.drill.filter(d=>d.eq!==dcur.eq);hush();
     if(!dq.length){$("drFill").style.width="100%";dcur=null;$("drVeil").hidden=true;stamp("REPAIRED!","Your whole fleet is fixed","repair");
       $("drStart").hidden=true;$("again").classList.remove("ghost");$("endPractice").innerHTML='<div class="practice"><span>All repaired!</span></div>';return}
@@ -1272,6 +1331,7 @@ function start(data){
 window.claude?.hot?.snapshot?.(()=>L?{live:true}:S);
 const boot=d=>{start(d);if(d&&d.me&&d.foe&&!d.live)showGame()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+drawContinue();
 drawSnd();
 resume();
 }
