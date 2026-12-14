@@ -45,6 +45,8 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250' viewBox='0 0 250 250'%3E%3Cg opacity='0.12' fill='%232d1b4e' stroke='%232d1b4e' stroke-width='0.5'%3E%3C!-- Pencil --%3E%3Crect x='30' y='10' width='8' height='50' rx='1' fill='%23f4c542' stroke='%23c9a020'/%3E%3Cpolygon points='30,60 38,60 34,72' fill='%23f5e0b0' stroke='%23c9a020'/%3E%3Crect x='30' y='10' width='8' height='6' rx='1' fill='%23e87d7d' stroke='%23c9a020'/%3E%3C!-- Notebook --%3E%3Crect x='160' y='15' width='45' height='55' rx='3' fill='%236366f1' stroke='%234f46b0'/%3E%3Cline x1='170' y1='28' x2='196' y2='28' stroke='white' stroke-width='1.2'/%3E%3Cline x1='170' y1='36' x2='196' y2='36' stroke='white' stroke-width='1.2'/%3E%3Cline x1='170' y1='44' x2='190' y2='44' stroke='white' stroke-width='1.2'/%3E%3Ccircle cx='163' cy='25' r='2' fill='%234f46b0'/%3E%3Ccircle cx='163' cy='35' r='2' fill='%234f46b0'/%3E%3Ccircle cx='163' cy='45' r='2' fill='%234f46b0'/%3E%3C!-- Ruler --%3E%3Crect x='85' y='90' width='55' height='14' rx='2' fill='%23fbbf24' stroke='%23d4a017'/%3E%3Cline x1='95' y1='90' x2='95' y2='97' stroke='%23d4a017' stroke-width='0.8'/%3E%3Cline x1='105' y1='90' x2='105' y2='100' stroke='%23d4a017' stroke-width='0.8'/%3E%3Cline x1='115' y1='90' x2='115' y2='97' stroke='%23d4a017' stroke-width='0.8'/%3E%3Cline x1='125' y1='90' x2='125' y2='100' stroke='%23d4a017' stroke-width='0.8'/%3E%3C!-- Apple --%3E%3Cellipse cx='200' cy='140' rx='16' ry='18' fill='%23ef4444' stroke='%23b91c1c'/%3E%3Cpath d='M200,122 Q203,115 198,113' fill='none' stroke='%23166534' stroke-width='1.5'/%3E%3Cellipse cx='200' cy='140' rx='5' ry='8' fill='%23f87171' opacity='0.4'/%3E%3C!-- Star --%3E%3Cpolygon points='45,130 49,142 62,142 51,150 55,162 45,154 35,162 39,150 28,142 41,142' fill='%23fbbf24' stroke='%23d4a017'/%3E%3C!-- Scissors --%3E%3Cellipse cx='25' cy='200' rx='8' ry='10' fill='none' stroke='%232d1b4e' stroke-width='1.8'/%3E%3Cellipse cx='45' cy='200' rx='8' ry='10' fill='none' stroke='%232d1b4e' stroke-width='1.8'/%3E%3Cline x1='30' y1='192' x2='50' y2='175' stroke='%232d1b4e' stroke-width='1.8'/%3E%3Cline x1='40' y1='192' x2='20' y2='175' stroke='%232d1b4e' stroke-width='1.8'/%3E%3C!-- Book --%3E%3Crect x='100' y='170' width='40' height='50' rx='2' fill='%23a78bfa' stroke='%237c5cbf'/%3E%3Crect x='103' y='173' width='34' height='44' rx='1' fill='%23c4b5fd' stroke='%237c5cbf'/%3E%3Cline x1='120' y1='173' x2='120' y2='217' stroke='%237c5cbf' stroke-width='0.8'/%3E%3C!-- Crayon --%3E%3Crect x='180' y='185' width='10' height='40' rx='1' fill='%2386efac' stroke='%2322c55e'/%3E%3Cpolygon points='180,225 190,225 185,237' fill='%2386efac' stroke='%2322c55e'/%3E%3Crect x='180' y='185' width='10' height='8' rx='1' fill='%23166534' stroke='%2322c55e'/%3E%3C!-- ABC --%3E%3Ctext x='75' y='45' font-family='serif' font-size='22' font-weight='bold' fill='%23a78bfa' stroke='none' opacity='0.7'%3EABc%3C/text%3E%3C/g%3E%3C/svg%3E");
             background-size: 250px 250px;
         }
+        /* Room to scroll past the last task, and clear of the Student View button. */
+        #view-admin, #view-student { padding-bottom: 7rem; }
         .num-chip { min-width: 2.25rem; }
         /* Missing work report: built off-screen and shown only when printing. */
         #report-print { display: none; }
@@ -310,7 +312,7 @@
             </div>
         </div>
     </div><!-- VIEW: Student Select -->
-    <div id="view-select" class="h-full w-full flex flex-col items-center justify-center p-4">
+    <div id="view-select" class="min-h-full w-full flex flex-col items-center justify-center p-4">
         <div class="text-center mb-10">
             <div class="mb-4 flex justify-center"><i data-lucide="clipboard-check" style="width: 48px; height: 48px; color: #a78bfa;"></i>
             </div>
@@ -320,7 +322,7 @@
         <div class="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-7 gap-3 max-w-xl mb-8" id="student-grid"></div>
         <button id="admin-btn" class="student-btn mt-4 px-6 py-3 rounded-xl font-semibold text-white flex items-center gap-2" style="background: #2d1b4e;"> <i data-lucide="lock" style="width:18px;height:18px;"></i> Teacher Admin </button>
     </div><!-- VIEW: Password -->
-    <div id="view-password" class="h-full w-full flex flex-col items-center justify-center p-4 hidden">
+    <div id="view-password" class="min-h-full w-full flex flex-col items-center justify-center p-4 hidden">
         <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm">
             <button id="pw-back" class="mb-4 flex items-center gap-1 text-sm font-medium" style="color:#6366f1;"><i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Back</button>
             <h2 id="pw-title" class="font-display text-2xl font-bold mb-1" style="color:#1a1a2e;">Teacher Sign In</h2>
@@ -341,7 +343,7 @@
             </p>
         </div>
     </div><!-- VIEW: Admin -->
-    <div id="view-admin" class="h-full w-full flex flex-col p-4 hidden">
+    <div id="view-admin" class="min-h-full w-full flex flex-col p-4 hidden">
         <div class="max-w-4xl w-full mx-auto">
             <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2 mb-6">
                 <div class="flex justify-start gap-2 flex-wrap">
@@ -509,7 +511,7 @@
         </div>
         <button id="admin-back" class="flex items-center gap-1 text-sm font-semibold px-4 py-2 rounded-lg shadow-md" style="position:fixed;bottom:1rem;right:1rem;background:#fee2e2;color:#b91c1c;border:1px solid #b91c1c;z-index:50;"><i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Student View</button>
     </div><!-- VIEW: Student -->
-    <div id="view-student" class="h-full w-full flex flex-col p-4 hidden">
+    <div id="view-student" class="min-h-full w-full flex flex-col p-4 hidden">
         <div class="max-w-2xl w-full mx-auto">
             <div class="flex items-center justify-between mb-6">
                 <button id="student-back" class="flex items-center gap-1 text-sm font-medium" style="color:#a78bfa;"><i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Back</button>
