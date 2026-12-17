@@ -1730,8 +1730,8 @@ var AVLAB={eyes:'',ears:'',beard:'',card:' card',hair:' hair',haircol:' hair',sk
 /* ---------- content updates ----------
    APPEND ONLY: saved games remember gear by its position in these lists, so never reorder or insert.
    Drawings live in ART, keyed by each item's k (swords by their art key, sidekicks by number). */
-var ART={skin:{},shield:{},sword:{},card:{},hair:{},lash:{},neck:{},brace:{},ear:{},pet:{}};
-var PETU={15:121};
+var ART={skin:{},shield:{},sword:{},card:{},hair:{},lash:{},neck:{},brace:{},ear:{},eye:{},pet:{}};
+var PETU={15:121,16:61};
 AV.lash=[{n:'None',k:'none'},{n:'Flutter lashes',k:'flutter',full:true},{n:'Doll lashes',k:'doll',u:7,full:true},{n:'Sparkle lashes',k:'sparkle',u:27,full:true}];
 AV.neck=[{n:'None',k:'none'},{n:'Heart necklace',k:'heart',full:true},{n:'Ribbon choker',k:'choker',u:21,full:true},{n:'Star necklace',k:'star',u:36,full:true}];
 AV.brace=[{n:'None',k:'none'},{n:'Bead bracelets',k:'bead',full:true},{n:'Pearl bracelets',k:'pearl',u:12,full:true},{n:'Charm bracelets',k:'charm',u:33,full:true}];
@@ -1773,6 +1773,16 @@ AV.card.push({n:'Tokyo city',k:'tokyo',u:201,s:201});
 AV.hair.push({n:'Lavender fade',k:'nflow',u:166,s:9.4},{n:'Silver spikes',k:'ncsilver',u:201,s:9.5},{n:'Wild black spikes',k:'ncflip',u:206,s:9.6},{n:'Pink undercut',k:'ncpink',u:211,s:9.7},{n:'Side-swept bob',k:'ncbob',u:216,s:9.8});
 /* hair styles with their own built-in colors: the hair color row doesn't apply to them */
 var HAIROWN=['undercut','wavetip','chop','nflow','ncsilver','ncflip','ncpink','ncbob'];
+/* style update (art: style): three outfits with their own hair, plus a card, sword, staff, shield and glasses.
+   Half come early, into the quieter stretch between boss wins 56 and 86; the rest follow the coat outfits at 221 and 226. */
+AV.skin.push({n:'Pine cap and puffer vest',k:'puffer',u:56,s:13.1,ownhair:true,full:true},{n:'Rainbow sweater',k:'rbsweat',u:76,s:13.2,ownhair:true,full:true},{n:'Fez and suit',k:'fezsuit',u:221,s:13.3,ownhair:true,full:true});
+AV.card.push({n:'Mythical forest',k:'mythic',u:221,s:221});
+AV.sword.push({n:'Rainbow sword',c:'#FFE14D',gd:'#B79CFF',art:'rainbow',u:86,full:true},{n:'Magic 8 staff',c:'#9A6538',gd:'#1A1920',art:'staff8',u:226,full:true});
+AV.shield.push({n:'Book shield',k:'book',u:221,full:true});
+AV.eyes.push({n:'Square glasses',k:'square',u:66,full:true});
+/* a black walking cane, unlocked from the start, so students who use a cane can carry one too */
+AV.sword.push({n:'Black cane',c:'#16151B',gd:'#6E6C7E',art:'cane',full:true});
+AV.skin.push({n:'Pyramid costume',k:'pyramid',u:96,s:13.4,full:true,noNeck:true});
 AVLAB.lash='';AVLAB.neck='';AVLAB.brace='';
 /* older skins that cover the eyes, neck or wrists; the shark and kraken keep lashes, moved to their smaller, lower eyes */
 AV.skin.forEach(function(o){
@@ -1932,6 +1942,9 @@ function petPal(n){
   var h=(150+(n-2)*33)%360;
   return {m:'hsl('+h+',55%,75%)',d:'hsl('+h+',45%,55%)',l:'hsl('+h+',55%,80%)',z:'hsl('+h+',40%,42%)'};
 }
+/* most sidekicks fly or perch up by the hero's head; ground sidekicks (like Piggy) stand by the hero's feet on the avatar */
+var PET_GROUND={16:1};
+function petAv(n){return PET_GROUND[n]?'<g transform="translate(148 119)">'+petSvg(n)+'</g>':petSvg(n);}
 function petSvg(n){
   if(n===14)return parrotSvg();
   if(ART.pet[n])return ART.pet[n]();
@@ -1985,7 +1998,7 @@ function gamerSvg(){
   g+='<rect x="36" y="52" width="12" height="25" rx="5" fill="#2d3748"/><rect x="39" y="56" width="6" height="17" rx="3" fill="#e53e3e"/><rect x="152" y="52" width="12" height="25" rx="5" fill="#2d3748"/><rect x="155" y="56" width="6" height="17" rx="3" fill="#e53e3e"/>';
   g+=shieldSvg(sh,H);
   g+=swordSvg(sw,H);
-  if(hasPet)g+=petSvg(pn);
+  if(hasPet)g+=petAv(pn);
   return '<svg width="100%" viewBox="0 -12 200 242" role="img" aria-label="Your knight avatar in the dragon gamer skin"><title>Your knight avatar</title>'+g+'</svg>';
 }
 function heroSvg(){
@@ -2008,7 +2021,7 @@ function heroSvg(){
   g+=hairFront();
   g+=shieldSvg(sh,H);
   g+=swordSvg(sw,H);
-  if(hasPet)g+=petSvg(pn);
+  if(hasPet)g+=petAv(pn);
   return '<svg width="100%" viewBox="0 -12 200 242" role="img" aria-label="Your knight avatar in the caped hero skin"><title>Your knight avatar</title>'+g+'</svg>';
 }
 function knightSvg(){
@@ -2032,7 +2045,7 @@ function knightSvg(){
   g+='<path d="M 55 52 C 75 42, 125 42, 145 52 C 148 58, 142 62, 100 60 C 58 62, 52 58, 55 52 Z" fill="#cbd5e0"/><path d="M 68 56 Q 100 52 132 56 Q 100 57 68 56 Z" fill="#1a202c"/>';
   g+=shieldSvg(sh,H);
   g+=swordSvg(sw,H);
-  if(hasPet)g+=petSvg(pn);
+  if(hasPet)g+=petAv(pn);
   return '<svg width="100%" viewBox="0 -12 200 242" role="img" aria-label="Your knight avatar in the dragon knight skin"><title>Your knight avatar</title>'+g+'</svg>';
 }
 function ballPent(cx,cy,r,rot){var p=[];for(var i=0;i<5;i++){var a=(rot+i*72)*Math.PI/180;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return p.join(' ');}
@@ -2175,7 +2188,7 @@ function kitSvg(kind){
   g+=faceAcc();
   g+=shieldSvg(sh,hand);
   g+=swordSvg(sw,hand);
-  if(hasPet)g+=petSvg(pn);
+  if(hasPet)g+=petAv(pn);
   return '<svg width="100%" viewBox="0 -12 200 242" role="img" aria-label="Your knight avatar in a soccer uniform"><title>Your knight avatar</title>'+g+'</svg>';
 }
 function mirrorPath(d){var i=0;return d.replace(/-?\d+(\.\d+)?/g,function(n){var v=+n;var r=(i%2===0)?200-v:v;i++;return String(r);});}
@@ -2198,7 +2211,7 @@ function skinSvg(){
   g+='<path d="M 88 88 Q 100 95 112 88" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><polygon points="91,89.5 96,90.5 93.5,98" fill="#fff"/><polygon points="104,90.5 109,89.5 106.5,98" fill="#fff"/>';
   g+=shieldSvg(sh,B);
   g+=swordSvg(sw,B);
-  if(hasPet)g+=petSvg(pn);
+  if(hasPet)g+=petAv(pn);
   return '<svg width="100%" viewBox="0 -12 200 242" role="img" aria-label="Your knight avatar in the dragon crest skin"><title>Your knight avatar</title>'+g+'</svg>';
 }
 function shade(hex,f){
@@ -2280,6 +2293,7 @@ function faceAcc(){
   }
   if(AV.ears[avSel('ears')].k==='hoops')g+='<circle cx="55" cy="86" r="6" fill="none" stroke="#EF9F27" stroke-width="3"/><circle cx="145" cy="86" r="6" fill="none" stroke="#EF9F27" stroke-width="3"/><circle cx="53" cy="83" r="1.4" fill="#fff3b0"/><circle cx="143" cy="83" r="1.4" fill="#fff3b0"/>';
   if(ART.ear[AV.ears[avSel('ears')].k])g+=ART.ear[AV.ears[avSel('ears')].k]();
+  if(ART.eye[AV.eyes[avSel('eyes')].k])g+=ART.eye[AV.eyes[avSel('eyes')].k]();
   if(AV.eyes[avSel('eyes')].k==='patch')g+='<path d="M 54 50 Q 100 60 148 82" fill="none" stroke="'+K+'" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="117" cy="72" rx="10.5" ry="11.5" fill="'+K+'"/><path d="M 111 66 Q 116 63 121 65" fill="none" stroke="#5a5f68" stroke-width="1.6" stroke-linecap="round"/>';
   return g;
 }
@@ -2345,7 +2359,7 @@ function pirateSvg(kind){
   g+=pirateHat(hd);
   g+=shieldSvg(sh,hand);
   g+=swordSvg(sw,hand);
-  if(hasPet)g+=petSvg(pn);
+  if(hasPet)g+=petAv(pn);
   return '<svg width="100%" viewBox="0 -12 200 242" role="img" aria-label="Your knight avatar dressed as a pirate"><title>Your knight avatar</title>'+g+'</svg>';
 }
 function parrotSvg(){
@@ -2416,7 +2430,7 @@ function creatureSvg(kind){
   g+='</g>';
   g+=shieldSvg(sh,skin);
   g+=swordSvg(sw,skin);
-  if(hasPet)g+=petSvg(pn);
+  if(hasPet)g+=petAv(pn);
   return '<svg width="100%" viewBox="0 -12 200 242" role="img" aria-label="Your knight avatar in a '+(shark?'blue shark':'kraken')+' costume"><title>Your knight avatar</title>'+g+'</svg>';
 }
 /* creature-themed outfits, drawn facing forward like everything else */
@@ -2564,7 +2578,7 @@ function costumeSvg(kind){
   if(ART.skin[kind])g+=ART.skin[kind]({S:S,uid:uid,EYES:EYES,FACE:FACE,both:both,limbs:limbs,legs:legs,arms:arms,hands:hands,feet:feet,hood:hood,bow:bow});
   g+=shieldSvg(sh,S);
   g+=swordSvg(sw,S);
-  if(hasPet)g+=petSvg(pn);
+  if(hasPet)g+=petAv(pn);
   return '<svg width="100%" viewBox="0 -12 200 242" role="img" aria-label="Your knight avatar in a creature outfit"><title>Your knight avatar</title>'+g+'</svg>';
 }
 function avatarSvgRaw(){
@@ -2627,7 +2641,7 @@ function avatarSvgRaw(){
   g+=pirateHat(hd);
   g+=shieldSvg(sh,hand);
   g+=swordSvg(sw,hand);
-  if(hasPet)g+=petSvg(pn);
+  if(hasPet)g+=petAv(pn);
   return '<svg width="100%" viewBox="0 -12 200 242" role="img" aria-label="Your knight avatar"><title>Your knight avatar</title>'+g+'</svg>';
 }
 var PCN=0;
@@ -4449,6 +4463,306 @@ ART.card.baseball=function(X){var K=X.K,ln=X.ln,e=cdcEdge(K,2),id=X.id,o,crowd='
   o+='<rect x="158" y="186" width="18" height="18" rx="2" fill="#fff" transform="rotate(45 167 195) scale(1 1)"'+cdcEdge(K,1.6)+'/>';
   return o;
 };
+/* ---------- art: style ---------- */
+/* ---- style update: pine cap and puffer vest, rainbow sweater, fez and suit, plus the mythical forest card,
+   book shield, rainbow sword and magic 8 staff. Each outfit wears its own hair. ---- */
+var STK='#1F1D25',STE=' stroke="#55526A" stroke-width="1.3" stroke-linejoin="round"';
+/* ---- pine cap and puffer vest ---- */
+/* ball cap: blue crown and brim, a wide white front, a blue pine tree on the front */
+function stPineCap(){
+  var B='#2F6FD0',BD='#1D4A94',W='#F7F8FA';
+  return '<path d="M 47 50 C 45 22, 70 5, 100 5 C 130 5, 155 22, 153 50 Z" fill="'+B+'"/>'+
+    '<path d="M 58 50 C 58 24, 76 8, 100 5.5 C 124 8, 142 24, 142 50 Z" fill="'+W+'"/>'+
+    '<path d="M 60.5 48 C 60.5 26, 78 11, 100 5.5 C 122 11, 139.5 26, 139.5 48" fill="none" stroke="'+BD+'" stroke-width="1.4" opacity=".55"/>'+
+    '<circle cx="100" cy="5" r="4" fill="'+BD+'"/>'+cdcPine(100,46,32,B,'',BD)+
+    '<path d="M 44 50 C 60 43, 140 43, 156 50 C 156 60, 140 65, 100 65 C 60 65, 44 60, 44 50 Z" fill="'+B+'"/><path d="M 48 52 C 64 47, 136 47, 152 52" fill="none" stroke="'+BD+'" stroke-width="2" opacity=".5"/>'+
+    '<path d="M 47 56 C 62 63, 138 63, 153 56" fill="none" stroke="'+W+'" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<path d="M 66 66 C 80 70, 120 70, 134 66" fill="none" stroke="#000" stroke-width="4" opacity=".12" stroke-linecap="round"/>';
+}
+/* a boy's floppy shaggy cut: short over the ears, with the hair at the back of the head showing below them (a small gap between). It hugs the curve of the head and tapers toward the chin.
+   Round, fluffy ends that taper in to the jaw; bangs peek under the brim */
+var ST_FLOP='M 61 80 C 58.5 81, 57 83.5, 57.5 86.5 C 58 89.5, 60 92, 62.5 93.5 Q 64 96 67 96.3 C 69.5 97.8, 73 98.3, 76 97.8 Q 79 98.3 81.5 97.6 L 76 94 L 64 86 Z';
+/* short rounded sideburns just in front of the ears */
+var ST_SIDEB='M 57 72 C 56.5 77, 57 81, 58.5 84 Q 60.5 86.5 62.5 84 C 62.8 80, 62.6 76, 63 71 Z';
+var ST_FLOPLOCK='M 49 52 C 46 58, 45 63, 46 68 Q 44 74 50 74 Q 53 78 57 74 Q 61 76 63 71 C 62 67, 62 62, 63 58 Z';
+/* bangs: soft round locks peeking under the brim, shorter over the eyes */
+var ST_BANGS='',ST_BANGL='';(function(){var d='M 56 58',x,t;for(x=57;x<140;x+=12){t=Math.abs(x+6-83)<9||Math.abs(x+6-117)<9?66:69;d+=' C '+x+' '+(t-2)+', '+(x+2)+' '+t+', '+(x+6)+' '+t+' C '+(x+10)+' '+t+', '+(x+12)+' '+(t-2)+', '+(x+12)+' 59';ST_BANGL+='M '+(x+12)+' 59.5 L '+(x+12)+' 62.5 ';}ST_BANGS=d+' L 144 56 Z';})();
+function stFlopBack(X,H,HD){return X.both(ST_FLOP,H)+X.both('M 59.5 87 Q 60.5 89.5 62.5 91.5','none',' stroke="'+HD+'" stroke-width="1.6" stroke-linecap="round"');}
+function stFlopFront(X,H,HD,HL){
+  return X.both(ST_FLOPLOCK,H)+X.both(ST_SIDEB,H)+'<path d="'+ST_BANGS+'" fill="'+H+'"/><path d="'+ST_BANGL+'" fill="none" stroke="'+HD+'" stroke-width="1.3" stroke-linecap="round"/>'+
+    X.both('M 52 62 C 51 66, 51 68, 52 72 M 58 63 C 57 67, 58 69, 59 72','none',' stroke="'+HD+'" stroke-width="1.6" stroke-linecap="round"')+
+    X.both('M 48 60 C 47 64, 47 66, 48 69','none',' stroke="'+HL+'" stroke-width="2.2" stroke-linecap="round" opacity=".8"');
+}
+/* black canvas high-tops: a slim upper, a white rubber toe cap and sole, and white laces */
+function stCanvas(){
+  var g='',W='#F4F4F2';
+  [85,115].forEach(function(cx){
+    g+='<path d="M '+(cx-10)+' 188 L '+(cx+10)+' 188 L '+(cx+11)+' 202 C '+(cx+14)+' 204, '+(cx+15)+' 207, '+(cx+15)+' 211 L '+(cx-13)+' 211 C '+(cx-13)+' 207, '+(cx-12)+' 204, '+(cx-11)+' 202 Z" fill="'+STK+'"'+STE+'/>'+
+      '<path d="M '+(cx-9.5)+' 189.5 L '+(cx+9.5)+' 189.5" stroke="#4A4858" stroke-width="2" stroke-linecap="round"/>'+
+      '<path d="M '+(cx-11)+' 211 C '+(cx-10)+' 206.5, '+(cx-4)+' 205, '+(cx+1)+' 205 C '+(cx+7)+' 205, '+(cx+12)+' 207, '+(cx+13)+' 211 Z" fill="'+W+'"/>'+
+      '<path d="M '+(cx-4)+' 193 L '+(cx+4)+' 193 M '+(cx-4)+' 197 L '+(cx+4)+' 197 M '+(cx-4)+' 201 L '+(cx+4)+' 201" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'+
+      '<rect x="'+(cx-14.5)+'" y="210" width="30" height="6.5" rx="3" fill="'+W+'" stroke="#1b1442" stroke-width="1.1"/><path d="M '+(cx-13)+' 213.2 L '+(cx+14)+' 213.2" stroke="#3A3846" stroke-width=".9"/>';
+  });
+  return g;
+}
+ART.skin.puffer=function(X){
+  var S=X.S,g='',R='#D93A3A',RD='#A82626',GY='#8E929A',GD='#6C7078',NV='#24305C',WS='#FAFBFD',H='#7A4A2A',HD='#56331C',HL='#A3704A',id=X.uid+'pv';
+  /* long white socks with a gray band at the top, so they stand out from the legs */
+  g+=X.legs(S)+X.limbs('l',176,16,WS)+X.limbs('l',176,2.6,'#AEB6C2')+X.limbs('l',181,1.4,'#D3D8E0');
+  g+=stCanvas();
+  /* grey shorts */
+  g+='<path d="M 70 146 L 130 146 C 133 155, 134 165, 134 173 L 104 173 L 100 163 L 96 173 L 66 173 C 66 165, 67 155, 70 146 Z" fill="'+GY+'"/><path d="M 67.5 169 L 96.5 169 M 103.5 169 L 132.5 169" stroke="'+GD+'" stroke-width="1.6"/>';
+  /* red t-shirt */
+  g+=X.arms(S)+X.limbs('a',95,31,R)+X.limbs('a',123,3,RD)+X.hands();
+  g+='<path d="'+TORSO+'" fill="'+R+'"/><path d="M 90 100 Q 100 107 110 100" fill="none" stroke="'+RD+'" stroke-width="2.4" stroke-linecap="round"/>';
+  /* navy puffer vest worn open: a few quilted bands, a zip edge on each front, and a stand-up collar */
+  var V='M 84 97 C 72 98, 67 110, 69 128 C 70 140, 69 146, 70 152 L 91 152 C 89 140, 89 118, 91 104 L 89 98 Z';
+  g+='<clipPath id="'+id+'">'+X.both(V,'#000')+'</clipPath>'+X.both(V,NV,STE);
+  g+='<g clip-path="url(#'+id+')">'+[114,130].map(function(y){return '<path d="M 66 '+y+' Q 80 '+(y+3)+' 92 '+(y+1)+' M 108 '+(y+1)+' Q 120 '+(y+3)+' 134 '+y+'" fill="none" stroke="#36457A" stroke-width="1.8"/>';}).join('')+'</g>';
+  g+=X.both('M 89.5 103 C 87.8 118, 87.8 140, 89.6 151','none',' stroke="#8A8898" stroke-width="1.3"')+'<rect x="87" y="106" width="3.6" height="6.5" rx="1.4" fill="#B8BDC6"/>';
+  g+=X.both('M 84 97 C 85 91, 89 89, 92 90 L 92 104 C 90 101, 87 101, 84 103 Z',NV,STE);
+  g+=stFlopBack(X,'#63391F',HD)+X.FACE+stFlopFront(X,H,HD,HL)+faceAcc()+stPineCap();
+  return g;
+};
+/* ---- rainbow sweater ---- */
+/* long wavy brown hair: the back falls behind the shoulders, so the baggy sleeves still show */
+var ST_WAVEB='M 100 8 C 68 8, 42 28, 41 60 C 40 74, 34 84, 37 96 C 40 106, 33 116, 36 128 C 38 138, 33 146, 39 152 Q 46 159 54 153 Q 62 158 70 150 L 100 150 Z';
+var ST_WAVEF='M 100 12 C 74 12, 50 28, 48 58 C 47 74, 51 86, 48 98 C 45 110, 52 118, 49 130 Q 55 136 60 128 C 63 118, 57 108, 60 96 C 63 84, 58 70, 62 58 C 66 46, 80 37, 99 33 Z';
+/* side-swept bangs: from a part on one side, they swoop across the forehead and stay above the eyes */
+var ST_SWEEP='M 84 20 C 70 26, 60 40, 57 58 Q 64 50 74 50 Q 84 49 90 55 Q 96 48 106 50 C 118 52, 126 56, 132 62 Q 136 58 140 61 C 144 64, 147 68, 149 72 C 152 50, 144 28, 118 20 Z';
+ART.skin.rbsweat=function(X){
+  var S=X.S,g='',P='#F7A8C8',PD='#E07FAA',V='#8E5BD6',VD='#6F42B5',H='#7A4A2A',HD='#56331C',HL='#A3704A',i;
+  g+=X.both(ST_WAVEB,H)+X.both('M 46 74 C 41 86, 46 96, 42 108 C 38 120, 44 132, 41 144','none',' stroke="'+HD+'" stroke-width="2" stroke-linecap="round"');
+  g+=csLimbs(X,S);
+  /* long white socks with two pink stripes */
+  g+=csBand(X,'sl',180,32,'#FAFAFC')+csBand(X,'sl',181,2.4,PD)+csBand(X,'sl',185.5,2.4,PD);
+  /* black mary-janes: rounded toe, a strap over the foot, a little silver button */
+  [85.5,114.5].forEach(function(cx){
+    g+='<path d="M '+(cx-12)+' 212 C '+(cx-12)+' 206, '+(cx-7)+' 204, '+cx+' 204 C '+(cx+7)+' 204, '+(cx+13)+' 207, '+(cx+13)+' 212 C '+(cx+13)+' 216.5, '+(cx-12)+' 216.5, '+(cx-12)+' 212 Z" fill="'+STK+'"'+STE+'/>'+
+      '<rect x="'+(cx-8)+'" y="199" width="16" height="3.4" rx="1.5" fill="'+STK+'"'+STE+'/><circle cx="'+(cx+(cx<100?5.5:-5.5))+'" cy="200.7" r="1.5" fill="#C9CED6"/>'+
+      '<ellipse cx="'+(cx-4)+'" cy="208.5" rx="3.6" ry="1.6" fill="#fff" opacity=".3"/>';
+  });
+  g+=csPleat(80,120,142,58,142,172,3,10,V,VD,null);
+  /* loose sweater: dropped shoulders, ribbed hem and collar */
+  g+='<path d="M 82 98 C 72 99, 68 112, 69 130 C 69 140, 68 148, 69 154 L 131 154 C 132 148, 131 140, 131 130 C 132 112, 128 99, 118 98 Z" fill="'+P+'"/>';
+  g+='<path d="M 69 148 L 131 148 L 131 155 Q 100 158 69 155 Z" fill="'+PD+'"/>';
+  for(i=0;i<13;i++)g+='<path d="M '+(72+i*4.7)+' 149.5 L '+(72+i*4.7)+' 154.5" stroke="#C9679A" stroke-width="1" opacity=".7"/>';
+  g+='<path d="M 88 98 Q 100 108 112 98" fill="none" stroke="'+PD+'" stroke-width="4" stroke-linecap="round"/>';
+  /* the print: a rainbow with clouds on its ends and stars */
+  ['#FF5A5A','#FFA53D','#FFE14D','#5BD67A','#4DA3FF','#9B6BFF'].forEach(function(c,j){var r=16-j*2.6;g+='<path d="M '+(100-r)+' 140 A '+r+' '+r+' 0 0 1 '+(100+r)+' 140" fill="none" stroke="'+c+'" stroke-width="2.7"/>';});
+  g+=cdcEll([[83,141,5.5,3.6],[87,138.5,3.6],[80,139.5,2.8],[117,141,5.5,3.6],[113,138.5,3.6],[120,139.5,2.8]],'#fff');
+  g+=avStar(119,121,5.2,2.2,'#FFD23F')+avStar(80,125,3.4,1.5,'#fff')+avStar(110,116,2.4,1,'#fff');
+  /* baggy sleeves gathered into ribbed cuffs that cover the wrists */
+  var SL='M 84 99 C 68 99, 56 110, 53 128 C 50 146, 51 160, 55 167 L 79 167 C 80 156, 78 140, 79 126 C 80 114, 82 106, 84 99 Z';
+  g+=X.both(SL,P)+X.both('M 70 112 C 64 124, 62 140, 64 156','none',' stroke="'+PD+'" stroke-width="1.6" stroke-linecap="round" opacity=".8"');
+  g+=X.hands()+X.both('M 56 161 L 78 161 L 78 168 Q 67 170.5 56 168 Z',PD);
+  for(i=0;i<5;i++)g+=X.both('M '+(59+i*4.2)+' 162.5 L '+(59+i*4.2)+' 167.5','none',' stroke="#C9679A" stroke-width="1" opacity=".7"');
+  /* face, front hair with a center part, and a purple headband with a bow */
+  g+=X.FACE+X.both(ST_WAVEF,H)+'<path d="'+ST_SWEEP+'" fill="'+H+'"/><path d="M 84 14 L 84 24 M 76 34 C 82 38, 86 44, 88 52 M 96 32 C 108 36, 120 46, 128 58 M 116 28 C 130 34, 140 48, 144 64" fill="none" stroke="'+HD+'" stroke-width="1.5" stroke-linecap="round"/>'+
+    '<path d="M 90 33 C 104 35, 117 42, 125 50" fill="none" stroke="'+HL+'" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>'+
+    X.both('M 54 66 C 52 78, 55 88, 53 98 C 51 108, 55 116, 53 124','none',' stroke="'+HD+'" stroke-width="1.8" stroke-linecap="round"')+
+    X.both('M 66 30 C 58 38, 53 48, 52 58','none',' stroke="'+HL+'" stroke-width="2.6" stroke-linecap="round" opacity=".8"');
+  g+=faceAcc();
+  g+='<path d="M 49 56 C 51 15, 149 15, 151 56" fill="none" stroke="'+VD+'" stroke-width="7" stroke-linecap="round"/><path d="M 49 56 C 51 15, 149 15, 151 56" fill="none" stroke="#B38BF0" stroke-width="4.6" stroke-linecap="round"/>';
+  g+=csBow(64,34,0.42,'#B38BF0',VD,false);
+  return g;
+};
+/* ---- fez and suit ---- */
+/* burgundy fez with a yellow fish on the front and a black tassel, tipped a little to one side */
+function stFez(){
+  var F='#8A1C32',FD='#5E1022',FL='#B0324C',Y='#F2C230';
+  return '<g transform="rotate(-6 100 34)"><path d="M 74 36 L 80 2 Q 100 -2 120 2 L 126 36 Q 100 42 74 36 Z" fill="'+F+'"/>'+
+    '<path d="M 114 1.5 L 120 2 L 126 36 Q 122 37.5 119 38 Z" fill="'+FD+'" opacity=".6"/><path d="M 80 2 L 84 1.2 L 80 38 L 74 36 Z" fill="'+FL+'" opacity=".55"/>'+
+    '<ellipse cx="100" cy="1.5" rx="20" ry="3.6" fill="'+FD+'"/>'+
+    '<path d="M 74 33 Q 100 39 126 33" fill="none" stroke="'+FD+'" stroke-width="2"/>'+
+    '<ellipse cx="97" cy="20" rx="7.5" ry="4.2" fill="'+Y+'"/><path d="M 103 20 L 110 15 L 109 20 L 110 25 Z" fill="'+Y+'"/><circle cx="93.5" cy="19.2" r="1.1" fill="'+F+'"/><path d="M 98 17 Q 100 20 98 23" fill="none" stroke="'+F+'" stroke-width=".9"/>'+
+    '<path d="M 100 0 C 110 -3, 120 -1, 123 6 C 125 11, 126 16, 126 21" fill="none" stroke="'+STK+'" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<path d="M 123.5 20 L 128.5 20 L 131 33 L 121 33 Z" fill="'+STK+'"'+STE+'/><path d="M 124 23 L 123 32 M 126 23 L 126 32 M 128 23 L 129 32" stroke="#55526A" stroke-width=".9"/></g>';
+}
+ART.skin.fezsuit=function(X){
+  var S=X.S,g='',W='#FAFAFA',B='#7A4A2A',BD='#4E2E18',F='#8A1C32',HC='#A4A6AD',HD='#73757E',HL='#D2D4DA',L='#3A3846';
+  g+='<g'+STE+'>'+X.legs(STK)+'</g><path d="M 85 150 L 85.5 200 M 115 150 L 114.5 200" stroke="'+L+'" stroke-width="1.3"/>';
+  /* brown lace-up dress shoes with a shine on the toe */
+  [85,115].forEach(function(cx){
+    g+='<path d="M '+(cx-13)+' 212 C '+(cx-13)+' 205, '+(cx-7)+' 202, '+cx+' 202 C '+(cx+8)+' 202, '+(cx+15)+' 206, '+(cx+15)+' 212 C '+(cx+15)+' 216, '+(cx-13)+' 216, '+(cx-13)+' 212 Z" fill="'+B+'" stroke="'+BD+'" stroke-width="1.2" stroke-linejoin="round"/>'+
+      '<rect x="'+(cx-13.5)+'" y="214" width="29" height="3.6" rx="1.8" fill="'+BD+'"/>'+
+      '<path d="M '+(cx-4)+' 205.5 L '+(cx+4)+' 205.5 M '+(cx-3.5)+' 208.5 L '+(cx+4.5)+' 208.5" stroke="#E8D3B0" stroke-width="1.3" stroke-linecap="round"/>'+
+      '<ellipse cx="'+(cx+8)+'" cy="210" rx="3" ry="1.5" fill="#fff" opacity=".35"/>';
+  });
+  /* black suit jacket over a white button-up shirt, with shirt cuffs showing at the wrists */
+  g+='<g'+STE+'>'+X.arms(STK)+'</g>'+X.limbs('a',158,5,W)+X.hands();
+  g+='<path d="M 82 99 C 72 100, 68 114, 70 132 C 71 144, 70 154, 72 162 L 128 162 C 130 154, 129 144, 130 132 C 132 114, 128 100, 118 99 Z" fill="'+STK+'"'+STE+'/>';
+  g+='<path d="M 87 99 L 113 99 L 100 136 Z" fill="'+W+'"/>'+[110,118,126].map(function(y){return '<circle cx="100" cy="'+y+'" r="1.2" fill="#AEB4BE"/>';}).join('');
+  g+=X.both('M 87 98 L 92 108 L 99 100 Z',W,' stroke="#C9CED6" stroke-width="1" stroke-linejoin="round"');
+  /* notched lapels, two buttons, pockets, and a burgundy pocket square to match the fez */
+  g+=X.both('M 86 98 L 100 136 L 94 136 L 82 116 L 87 112 L 80 104 Z','#2C2B35',STE);
+  g+='<path d="M 100 136 L 100 162" stroke="'+L+'" stroke-width="1.4"/><circle cx="100" cy="142" r="1.9" fill="#6E6C7E"/><circle cx="100" cy="152" r="1.9" fill="#6E6C7E"/>';
+  g+='<path d="M 74 148 L 88 148 M 112 148 L 126 148 M 110 124 L 122 124" stroke="'+L+'" stroke-width="1.5" stroke-linecap="round"/>';
+  g+='<path d="M 111 124 L 113 118 L 115.5 121.5 L 118 117 L 121 124 Z" fill="'+F+'"/>';
+  /* neat side-parted gray hair */
+  g+=X.FACE+'<path d="M 50 70 C 44 38, 66 18, 100 18 C 134 18, 156 38, 150 70 Q 147 74 144 68 C 143 58, 139 50, 132 46 C 116 52, 92 52, 76 44 C 66 48, 59 56, 57 68 Q 53 74 50 70 Z" fill="'+HC+'"/>'+
+    '<path d="M 78 44 C 90 37, 106 35, 124 40 M 84 47 C 96 43, 110 42, 128 45" fill="none" stroke="'+HD+'" stroke-width="1.6" stroke-linecap="round"/>'+
+    '<path d="M 60 40 C 64 32, 72 26, 80 24" fill="none" stroke="'+HL+'" stroke-width="2.6" stroke-linecap="round"/>';
+  g+=(AV.eyes[avSel('eyes')].k==='none'?ART.eye.square():'')+faceAcc()+stFez();
+  return g;
+};
+/* ---- pyramid costume: a sandstone pyramid with brick rows and a gold capstone. The face shows through an arched
+   doorway trimmed in gold and black; a striped collar, a black beetle badge,
+   hands out through holes, and sandals. ---- */
+ART.skin.pyramid=function(X){
+  var S=X.S,g='',SA='#E9C46A',SD='#C99A3E',SL='#F6DC94',SE='#A87A2A',T='#1F1D25',TD='#000000',GO='#FFD23F',GD='#D99A1E',id=X.uid+'py',i,y;
+  var TRI='M 100 -8 L 197 198 Q 100 204 3 198 Z',DOOR='M 72 96 L 72 72 A 28 28 0 0 1 128 72 L 128 96 Z';
+  /* bare feet in sandals: brown soles and straps */
+  g+=X.feet(S)+[85,115].map(function(cx){return '<rect x="'+(cx-15)+'" y="214" width="30" height="4.5" rx="2.2" fill="#8A5A2B"/><path d="M '+(cx-11)+' 209 Q '+cx+' 205 '+(cx+11)+' 209" fill="none" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/>';}).join('');
+  /* the pyramid, with the doorway cut out so the face shows */
+  g+='<clipPath id="'+id+'"><path d="'+TRI+'"/></clipPath><path fill-rule="evenodd" d="'+TRI+' '+DOOR+'" fill="'+SA+'" stroke="'+SE+'" stroke-width="2" stroke-linejoin="round"/>';
+  /* brick rows with staggered joints, and a lighter sunny face on the left */
+  var b='<path d="M 100 -8 L 3 198 Q 50 201 78 202 Z" fill="'+SL+'" opacity=".45"/>';
+  for(y=24,i=0;y<198;y+=14,i++){b+='<path d="M 0 '+y+' L 200 '+y+'" stroke="'+SD+'" stroke-width="1.4"/>';for(var x=(i%2?10:24);x<200;x+=28)b+='<path d="M '+x+' '+(y-14)+' L '+x+' '+y+'" stroke="'+SD+'" stroke-width="1.2"/>';}
+  g+='<g clip-path="url(#'+id+')">'+b+'</g>';
+  /* the face, seen only through the doorway, so the sides of the head stay hidden */
+  g+='<clipPath id="'+id+'d"><path d="'+DOOR+'"/></clipPath><g clip-path="url(#'+id+'d)"><rect x="70" y="40" width="60" height="58" fill="'+S+'"/>'+X.FACE+'</g>';
+  /* gold capstone with a sparkle */
+  g+='<path d="M 100 -8 L 112.5 18.5 Q 100 21 87.5 18.5 Z" fill="'+GO+'" stroke="'+GD+'" stroke-width="1.4" stroke-linejoin="round"/><path d="M 100 -8 L 87.5 18.5 Q 93 20 97 20 Z" fill="#FFF1A8" opacity=".8"/>';
+  g+='<g>'+avStar(116,2,4.2,1.6,'#FFF6C2')+wpAn('opacity','1;.3;1',2.4)+'</g>';
+  /* doorway trim: gold frame with a black inner line and a little gold keystone */
+  g+='<path d="'+DOOR+'" fill="none" stroke="'+GO+'" stroke-width="6" stroke-linejoin="round"/><path d="'+DOOR+'" fill="none" stroke="'+T+'" stroke-width="2.2" stroke-linejoin="round"/>';
+  g+='<path d="M 95 41 L 105 41 L 103 48 L 97 48 Z" fill="'+GO+'" stroke="'+GD+'" stroke-width="1"/>';
+  /* striped collar under the doorway */
+  g+='<path d="M 66 104 Q 100 124 134 104 L 138 112 Q 100 136 62 112 Z" fill="'+T+'"/><path d="M 64 108 Q 100 130 136 108" fill="none" stroke="'+GO+'" stroke-width="2.4"/><path d="M 62 112 Q 100 136 138 112" fill="none" stroke="'+TD+'" stroke-width="1.4"/>';
+  /* black beetle badge with gold wings */
+  g+='<path d="M 99 146 C 88 138, 78 140, 76 148 C 84 150, 92 152, 99 150 Z M 101 146 C 112 138, 122 140, 124 148 C 116 150, 108 152, 101 150 Z" fill="'+GO+'" stroke="'+GD+'" stroke-width="1"/>';
+  g+='<ellipse cx="100" cy="151" rx="7" ry="9.5" fill="'+T+'" stroke="'+TD+'" stroke-width="1.2"/><circle cx="100" cy="139.5" r="4" fill="'+T+'" stroke="'+TD+'" stroke-width="1.2"/><path d="M 100 143 L 100 160" stroke="'+TD+'" stroke-width="1"/><ellipse cx="97.6" cy="148" rx="1.6" ry="3" fill="#fff" opacity=".5"/>';
+  /* hand holes: the hands poke out the front */
+  g+='<ellipse cx="67" cy="172" rx="10" ry="9" fill="'+SE+'"/><ellipse cx="133" cy="172" rx="10" ry="9" fill="'+SE+'"/>'+X.hands();
+  return g;
+};
+/* ---- black cane: held by its curved handle like a real walking cane, the tip resting on the ground.
+   Glossy black with a soft grip, height-adjust buttons and a gray rubber tip. ---- */
+ART.sword.cane=function(hand,sw){
+  var K='#16151B',KL='#5A5866',M='#B8BDC6';
+  return '<path d="M 143.5 214 L 137.5 170 C 136 159, 125 156, 123.5 165.5" fill="none" stroke="'+K+'" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<path d="M 142.3 206 L 137.4 172 M 135.6 161.5 C 131.5 159.5, 127 160.5, 125.6 164" fill="none" stroke="'+KL+'" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>'+
+    '<path d="M 126.6 162.4 C 128.4 159.6, 132.6 159, 135.4 161.6" fill="none" stroke="#2E2C38" stroke-width="7.8" stroke-linecap="round"/>'+
+    [186,192,198].map(function(y){var x=137.5+(y-170)*6/44;return '<circle cx="'+x.toFixed(1)+'" cy="'+y+'" r="1.2" fill="'+M+'"/>';}).join('')+
+    '<path d="M 140.9 208 L 147 207.2 L 148.3 216 L 141 216.7 Z" fill="#6E6C7E" stroke="#3A3846" stroke-width=".8" stroke-linejoin="round"/>'+wpHR(hand);
+};
+/* ---- big square glasses: thick black frames with a little shine on the lenses (fez outfit, and in the Eyes row) ---- */
+ART.eye.square=function(){
+  var K='#141518';
+  return '<path d="M 68 65 L 54 62 M 132 65 L 146 62" stroke="'+K+'" stroke-width="3" stroke-linecap="round"/>'+
+    '<rect x="67" y="60" width="30" height="25" rx="4" fill="#fff" fill-opacity=".12" stroke="'+K+'" stroke-width="4.2"/><rect x="103" y="60" width="30" height="25" rx="4" fill="#fff" fill-opacity=".12" stroke="'+K+'" stroke-width="4.2"/>'+
+    '<path d="M 97 68 Q 100 65.5 103 68" fill="none" stroke="'+K+'" stroke-width="3.2" stroke-linecap="round"/>'+
+    '<path d="M 72 78 L 80 65 M 108 78 L 116 65" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>';
+};
+/* ---- Piggy: a pink pig sidekick (boss win 61) with floppy ears, black hooves, a dark pink snout, a spot around one eye, two spots on its back
+   and a curly tail. On the avatar it stands on the ground by the hero's feet (PET_GROUND). ---- */
+ART.pet[16]=function(){
+  var P='#FFB3CC',PL='#FFD3E1',PD='#E8689A',PX='#B83E70',g='<g class="bob">';
+  g+='<path d="M 45 75 C 50 73, 50 67, 46.5 68 C 43.5 69, 45 73, 48.5 71.5" fill="none" stroke="'+PD+'" stroke-width="1.7" stroke-linecap="round"/>';
+  g+=[[36.5,'#F49ABB'],[41.5,'#F49ABB'],[15,P],[21,P]].map(function(l){return '<rect x="'+l[0]+'" y="84" width="5.5" height="12" rx="2.4" fill="'+l[1]+'"/><rect x="'+l[0]+'" y="93.5" width="5.5" height="2.8" rx="1.2" fill="#1F1D25"/>';}).join('');
+  g+='<ellipse cx="30" cy="78" rx="17" ry="12.5" fill="'+P+'"/><ellipse cx="28" cy="83" rx="11" ry="5.5" fill="'+PL+'" opacity=".7"/>';
+  g+='<ellipse cx="34" cy="69.5" rx="3.8" ry="2.6" fill="'+PD+'"/><ellipse cx="41.5" cy="73.5" rx="3.1" ry="2.3" fill="'+PD+'"/>';
+  g+='<circle cx="17.5" cy="64" r="12.5" fill="'+P+'"/><path d="M 9 57 C 11 54, 14 52.5, 17 52.3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>';
+  /* floppy ears that fold over and hang down the sides of the head */
+  g+=['M 7.5 55.5 C 4 55.5, 1.5 58, 1.8 62 C 2 64.5, 4.6 64.6, 6.4 62.6 C 9 59.5, 12.5 56, 15 52.8 C 12 52.4, 9.5 53.6, 7.5 55.5 Z','M 27.5 55.5 C 31 55.5, 33.5 58, 33.2 62 C 33 64.5, 30.4 64.6, 28.6 62.6 C 26 59.5, 22.5 56, 20 52.8 C 23 52.4, 25.5 53.6, 27.5 55.5 Z'].map(function(d){return '<path d="'+d+'" fill="'+P+'" stroke="'+PD+'" stroke-width=".8" stroke-linejoin="round"/>';}).join('')+
+    '<path d="M 13 54.2 C 10 56.5, 7 59.5, 4.6 62.4 M 22 54.2 C 25 56.5, 28 59.5, 30.4 62.4" fill="none" stroke="'+PD+'" stroke-width=".8" stroke-linecap="round" opacity=".6"/>';
+  g+='<ellipse cx="22.6" cy="62.3" rx="4.6" ry="4.3" fill="'+PD+'"/>';
+  g+='<ellipse cx="12.6" cy="62.6" rx="1.9" ry="2.7" fill="#111"/><ellipse cx="22.6" cy="62.6" rx="1.9" ry="2.7" fill="#111"/><circle cx="13.2" cy="61.6" r=".75" fill="#fff"/><circle cx="23.2" cy="61.6" r=".75" fill="#fff"/>';
+  g+='<ellipse cx="8.4" cy="68.5" rx="2.2" ry="1.4" fill="#FF7FAA" opacity=".55"/><ellipse cx="27.2" cy="68.5" rx="2.2" ry="1.4" fill="#FF7FAA" opacity=".55"/>';
+  g+='<ellipse cx="17.6" cy="69.6" rx="6" ry="4.2" fill="'+PD+'"/><ellipse cx="15.6" cy="69.6" rx=".95" ry="1.5" fill="'+PX+'"/><ellipse cx="19.6" cy="69.6" rx=".95" ry="1.5" fill="'+PX+'"/>';
+  g+='<path d="M 15.4 75.2 Q 17.6 76.8 19.8 75.2" fill="none" stroke="'+PX+'" stroke-width="1" stroke-linecap="round"/>';
+  return g+'</g>';
+};
+/* ---- book shield: a burgundy hardcover with a yellow handprint ---- */
+ART.shield.book=function(hand){
+  var M='#7E1F35',MD='#561326',Y='#F2C230',P='#FFF6E0',g='';
+  g+='<rect x="19" y="125" width="44" height="76" rx="3" fill="'+MD+'"/><rect x="17" y="123" width="44" height="76" rx="2" fill="'+P+'"/>';
+  g+='<path d="M 59.5 127 L 59.5 196 M 57.5 127 L 57.5 196 M 21 197.5 L 58 197.5" stroke="#D9C69C" stroke-width=".9"/>';
+  g+='<rect x="14" y="120" width="44" height="76" rx="3" fill="'+M+'" stroke="'+MD+'" stroke-width="1.5"/>';
+  g+='<rect x="14" y="120" width="8" height="76" rx="3" fill="'+MD+'"/><rect x="14" y="128" width="8" height="2.6" fill="'+Y+'"/><rect x="14" y="186" width="8" height="2.6" fill="'+Y+'"/>';
+  g+='<rect x="26" y="125" width="28" height="66" rx="2" fill="none" stroke="'+Y+'" stroke-width="1.2" opacity=".75"/>';
+  /* the handprint: four fingers, a thumb, and a round palm */
+  g+='<path d="M 35 158 L 33.4 147 M 39.6 156 L 39.6 143.5 M 44 157 L 45.6 146 M 47.5 161 L 50.6 152.5" fill="none" stroke="'+Y+'" stroke-width="4.2" stroke-linecap="round"/>';
+  g+='<path d="M 33.5 166 L 26.5 159.5" fill="none" stroke="'+Y+'" stroke-width="4.6" stroke-linecap="round"/><ellipse cx="40.5" cy="165.5" rx="8.4" ry="8.6" fill="'+Y+'"/>';
+  g+='<path d="M 18 124 C 18 150, 18 170, 19 192" fill="none" stroke="#fff" stroke-width="1.6" opacity=".22" stroke-linecap="round"/>';
+  return g+wpHL(hand);
+};
+/* ---- rainbow sword: a rainbow blade, a cloud for a guard, and a star on the end ---- */
+ART.sword.rainbow=function(hand,sw){
+  var id='x'+(PCN++),RB=['#FF4D5E','#FF9A2E','#FFE14D','#4FD67A','#3FA9F5','#8E5BF0'],st='';
+  RB.forEach(function(c,i){st+='<stop offset="'+(i/(RB.length-1)).toFixed(2)+'" stop-color="'+c+'"/>';});
+  var blade='M 128 158 L 128 80 L 134 62 L 140 80 L 140 158 Z',cl=[[124,162,7,5.5],[134,158.5,8,6.5],[144,162,7,5.5],[134,165,12,4.5]];
+  return wpTilt('<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'+st+'</linearGradient></defs>'+
+    '<path d="'+blade+'" fill="url(#'+id+')" stroke="#fff" stroke-opacity=".75" stroke-width="1" stroke-linejoin="round"/>'+
+    '<path d="M 131.5 154 L 131.5 80" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>'+
+    wpSpark(125,96,3.2,'#fff',1.6,0)+wpSpark(143.5,124,2.6,'#fff',1.9,.6)+wpSpark(124.5,142,2.2,'#FFF6B0',1.4,1)+
+    cdcEll(cl,'#C9D4F0',' stroke="#C9D4F0" stroke-width="2.4"')+cdcEll(cl,'#fff')+
+    '<rect x="131" y="167" width="6" height="15" rx="2" fill="#B79CFF"/><path d="M 131 171 L 137 173 M 131 176 L 137 178" stroke="#8E6BE0" stroke-width="1.2"/>'+
+    '<g stroke="#C99A12" stroke-width="1" stroke-linejoin="round">'+avStar(134,187,5.6,2.5,'#FFD23F')+'</g>',hand);
+};
+/* ---- magic 8 staff: a wooden staff whose carved prongs hold a glowing magic 8 ball ---- */
+ART.sword.staff8=function(hand,sw){
+  var id='x'+(PCN++),W='#9A6538',WD='#6B4226',WL='#C08A55';
+  /* the prongs mirror around the staff's own center line (x=134) */
+  function mx(d){var i=0;return d.replace(/-?\d+(\.\d+)?/g,function(n){var v=+n,r=(i%2===0)?268-v:v;i++;return String(r);});}
+  var PR='M 132.5 97 C 122 93, 116 85, 118 72 C 119 65, 124 63, 123.5 69 C 122.5 79, 126 87, 134 90 Z';
+  return wpTilt('<defs><radialGradient id="'+id+'" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#5E5B6E"/><stop offset=".5" stop-color="#1A1920"/><stop offset="1" stop-color="#050507"/></radialGradient></defs>'+
+    '<path d="M 131 206 C 130 180, 132 150, 131 122 C 130.5 110, 132 102, 132 94 L 136.5 94 C 136.5 102, 138 110, 137.5 122 C 136.5 150, 138 180, 137 206 Z" fill="'+W+'" stroke="'+WD+'" stroke-width="1" stroke-linejoin="round"/>'+
+    '<path d="M 134.5 200 C 134 170, 135.5 140, 134.5 108" fill="none" stroke="'+WD+'" stroke-width="1" opacity=".7"/><path d="M 132.4 190 C 131.8 160, 133.2 130, 132.8 104" fill="none" stroke="'+WL+'" stroke-width="1.2" opacity=".8"/>'+
+    '<ellipse cx="134.8" cy="140" rx="1.5" ry="3" fill="'+WD+'"/><ellipse cx="133.6" cy="186" rx="1.3" ry="2.4" fill="'+WD+'"/>'+
+    '<circle cx="134" cy="74" r="21" fill="#9B6BFF" opacity=".18">'+wpAn('opacity','.1;.3;.1',2.6)+'</circle>'+
+    '<circle cx="134" cy="74" r="15" fill="url(#'+id+')" stroke="#3A3846" stroke-width="1"/>'+
+    '<circle cx="134" cy="72" r="6.2" fill="#fff"/><circle cx="134" cy="69.7" r="1.9" fill="none" stroke="#111" stroke-width="1.3"/><circle cx="134" cy="74" r="2.4" fill="none" stroke="#111" stroke-width="1.3"/>'+
+    '<ellipse cx="126.5" cy="66" rx="3.6" ry="2" fill="#fff" opacity=".45" transform="rotate(-35 126.5 66)"/>'+
+    '<path d="'+PR+'" fill="'+W+'" stroke="'+WD+'" stroke-width="1" stroke-linejoin="round"/><path d="'+mx(PR)+'" fill="'+W+'" stroke="'+WD+'" stroke-width="1" stroke-linejoin="round"/>'+
+    '<path d="M 124 89 Q 134 97 144 89" fill="none" stroke="'+WD+'" stroke-width="2.4" stroke-linecap="round"/>'+
+    wpSpark(114,58,3,'#D9C8FF',1.8,0)+wpSpark(154,80,2.6,'#D9C8FF',2.1,.7)+wpSpark(151,54,2.2,'#fff',1.5,1.2),hand);
+};
+/* ---- mythical forest card: twilight, a big moon, glowing mushrooms, fireflies, a fairy door and a unicorn ---- */
+ART.card.mythic=function(X){var K=X.K,ln=X.ln,e=cdcEdge(K,2),o,i;
+  o=cdcSky(X.id+'s',[[0,'#1c1a4f'],[.45,'#4a3a8f'],[.8,'#2f7f8f'],[1,'#3fa59a']])+cdcStars(22,11,80,'#e8e0ff');
+  o+='<circle cx="160" cy="46" r="21" fill="#fff6d8" opacity=".16"/><circle cx="160" cy="46" r="12" fill="#fff6d8"/><circle cx="156" cy="43" r="2.4" fill="#efe2b8"/><circle cx="164" cy="50" r="1.8" fill="#efe2b8"/>';
+  /* far trees and mist */
+  [[-6,170,92],[16,170,70],[40,168,84],[66,170,66],[134,170,70],[160,168,86],[184,170,72],[206,170,90]].forEach(function(p){o+=cdcPine(p[0],p[1],p[2],'#3a3478');});
+  o+=cdcEll([[30,160,40,8],[110,166,50,8],[186,158,40,8]],'#c9b8ff',' opacity=".28"');
+  /* ground and a glowing path */
+  o+='<path d="M-20 188 C20 180 60 186 100 184 C140 182 180 186 220 180 V250 H-20 Z" fill="#2c6a60"'+cdcEdge(K,2.5)+'/>'+
+    '<path d="M74 250 C86 226 92 204 96 186 H106 C110 204 116 226 128 250 Z" fill="#a99cf0" opacity=".55"/>'+
+    ln('M14 206 l2 -6 M20 208 l-2 -5 M150 222 l2 -6 M188 206 l2 -6 M60 202 l1 -5 M140 200 l1 -5','#5fae8f',1.8);
+  /* twisted old trees on both edges; the left one has a tiny fairy door */
+  o+='<path d="M-20 -14 H24 C18 30 30 70 20 110 C14 140 22 170 34 192 H-20 Z" fill="#4a3368"'+e+'/>'+ln('M4 20 C10 50 2 80 10 110 M-4 120 C2 150 6 170 12 186','#36244f',2)+
+    '<path d="M2 194 V180 A8 8 0 0 1 18 180 V194 Z" fill="#c9864a"'+cdcEdge(K,1.6)+'/><circle cx="10" cy="180" r="2.6" fill="#ffe27a"/><circle cx="15" cy="188" r="1" fill="'+K+'"/>'+
+    '<circle cx="10" cy="180" r="7" fill="#ffe27a" opacity=".25"/>';
+  o+='<path d="M220 -14 H178 C184 30 172 70 182 110 C188 140 180 170 168 194 H220 Z" fill="#43305f"'+e+'/>'+ln('M196 30 C190 60 198 90 192 120 M204 130 C198 156 196 172 188 188','#32224a',2);
+  /* canopy with glowing blossoms, and vines with little lights */
+  var ca=[[-4,26,38,26],[34,6,30,18],[70,-6,30,14],[130,-6,30,14],[166,6,30,18],[204,26,38,26],[-8,62,20,14],[208,60,20,14]];
+  o+=cdcEll(ca,'#2a8f86',cdcEdge(K,2.2))+cdcEll(ca.map(function(c){return [c[0],c[1]-2,c[2]-2,c[3]-2];}),'#45b8a6');
+  [[8,20],[28,8],[50,2],[76,-4],[124,-4],[150,2],[172,8],[192,22],[-2,58],[204,56],[18,34],[186,36]].forEach(function(p){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#ff9ad8" opacity=".3"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#ffd6f0"/>';});
+  [[30,22,58],[56,8,40],[146,8,44],[172,22,60]].forEach(function(v){
+    o+=ln('M'+v[0]+' '+v[1]+' C'+(v[0]-4)+' '+(v[1]+v[2]*.4)+' '+(v[0]+4)+' '+(v[1]+v[2]*.7)+' '+v[0]+' '+(v[1]+v[2]),'#2a6f5a',1.6);
+    for(i=1;i<=3;i++)o+='<circle cx="'+v[0]+'" cy="'+(v[1]+v[2]*i/3)+'" r="1.8" fill="#aef7ff"/><circle cx="'+v[0]+'" cy="'+(v[1]+v[2]*i/3)+'" r="4" fill="#aef7ff" opacity=".25"/>';
+  });
+  /* glowing mushrooms */
+  [[30,212,1.1,'#6ff0ff','#2fb6d0'],[46,222,.75,'#ff8ad8','#d04fa8'],[178,216,1,'#ff8ad8','#d04fa8'],[192,206,.7,'#6ff0ff','#2fb6d0']].forEach(function(m){
+    o+='<g transform="translate('+m[0]+' '+m[1]+') scale('+m[2]+')"><ellipse cx="0" cy="-4" rx="16" ry="11" fill="'+m[3]+'" opacity=".22"/><path d="M-3.4 0 C-3 3 -4 7 -4 8 H4 C4 7 3 3 3.4 0 Z" fill="#e8fbff"'+cdcEdge(K,1.4)+'/>'+
+      '<path d="M-11 1 C-11 -13 11 -13 11 1 C6 3 -6 3 -11 1 Z" fill="'+m[3]+'"'+cdcEdge(K,1.6)+'/><path d="M-7 -4 C-6 -8 -2 -10 2 -10" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="5" cy="-4" r="1.6" fill="'+m[4]+'"/><circle cx="-2" cy="-2" r="1.2" fill="'+m[4]+'"/></g>';
+  });
+  /* a little unicorn with a rainbow mane, facing the knight */
+  o+='<g transform="translate(160 200) scale(.85)">'+
+    '<path d="M 11 -18 C 20 -18, 23 -10, 18 -2" fill="none" stroke="#ff8ad8" stroke-width="3.4" stroke-linecap="round"/><path d="M 12 -16 C 18 -14, 19 -8, 15 -3" fill="none" stroke="#b79cff" stroke-width="2.4" stroke-linecap="round"/>'+
+    '<g fill="#fffdf8"'+cdcEdge(K,1.4)+'><rect x="-10" y="-13" width="3.2" height="13" rx="1.4"/><rect x="-4" y="-13" width="3.2" height="13" rx="1.4"/><rect x="4" y="-13" width="3.2" height="13" rx="1.4"/><rect x="9" y="-13" width="3.2" height="13" rx="1.4"/>'+
+    '<ellipse cx="0" cy="-17" rx="14" ry="7.5"/><path d="M -6 -20 C -8 -26, -10 -31, -12 -34 L -19 -31 C -17 -26, -15 -21, -12 -15 Z"/><ellipse cx="-20" cy="-33" rx="7.5" ry="4.6" transform="rotate(-25 -20 -33)"/><path d="M -16 -37 L -14.5 -42.5 L -12.5 -37 Z"/></g>'+
+    '<path d="M -18.5 -37.5 L -23 -49 L -15.5 -38.5 Z" fill="#ffd23f"'+cdcEdge(K,1.2)+'/>'+
+    '<path d="M -12 -37 C -6 -34, -4 -28, -3 -21" fill="none" stroke="#ff8ad8" stroke-width="3" stroke-linecap="round"/><path d="M -10 -38 C -3 -36, 0 -30, 0 -23" fill="none" stroke="#b79cff" stroke-width="2.4" stroke-linecap="round"/><path d="M -13 -35 C -9 -31, -8 -27, -7 -22" fill="none" stroke="#7fe0ff" stroke-width="2" stroke-linecap="round"/>'+
+    '<circle cx="-20.5" cy="-34" r="1" fill="'+K+'"/><ellipse cx="-24" cy="-29" rx="1.6" ry="1" fill="#ffb4c8"/>'+
+    '<g fill="#b79cff"><rect x="-10" y="-2" width="3.2" height="2.4" rx=".8"/><rect x="-4" y="-2" width="3.2" height="2.4" rx=".8"/><rect x="4" y="-2" width="3.2" height="2.4" rx=".8"/><rect x="9" y="-2" width="3.2" height="2.4" rx=".8"/></g></g>';
+  /* fireflies that twinkle */
+  [[40,120,0],[62,150,.6],[24,96,1.2],[150,132,.3],[176,104,.9],[134,160,1.5],[58,186,.4],[186,150,1.1],[86,140,.8],[118,108,1.4]].forEach(function(f){
+    o+='<g>'+wpAn('opacity','1;.25;1',2.2,f[2])+'<circle cx="'+f[0]+'" cy="'+f[1]+'" r="4.5" fill="#fff3a0" opacity=".3"/><circle cx="'+f[0]+'" cy="'+f[1]+'" r="1.6" fill="#fff9c4"/></g>';
+  });
+  return o;
+};
 /* ---------- mode: ops ---------- */
 /* ---------- mode: Order of Operations sidekick battle ----------
    The student's sidekick fights. Each correct answer earns one sidekick move; the dragon answers with one of its 4 moves.
@@ -4594,6 +4908,7 @@ function opsKit(n){
   if(n===13)return {col:'#B79CFF',m:['Goo Lash','Symbiote Slam','Mending Goo','Tendril Shield']};
   if(n===14)return {col:'#E0352B',m:['Beak Peck','Dive Bomb','Sea Shanty','Feather Shield']};
   if(n===15)return {col:'#4FD8FF',m:['Laser Zap','Mega Beam','Repair Ray','Force Field']};
+  if(n===16)return {col:'#FF6FA8',m:['Snout Bop','Belly Flop','Mud Bath','Curly Shield']};
   if(OPS_BABY[n])return {col:n===2?'#58b387':hsl(petHue(n),75,58),m:['Tail Whip',OPS_BABY[n][0],OPS_BABY[n][1],'Wing Shield']};
   return {col:'#ffd23f',m:['Pounce','Super Pounce','Cheer Up','Brave Guard']};
 }
@@ -5803,7 +6118,7 @@ function vsEndUpd(r){
 var CTABS=[['outfit','Outfit',['skin','armor','tabard','cloak']],['head','Head',['head','hair','haircol']],['acc','Accessories',['eyes','lash','ears','neck','brace','beard']],['weapons','Weapons',['shield','sword']],['sidekick','Sidekick & Card',['pet','card']]];
 var CTAB='outfit',EXP={};
 /* tabs in the Skin row; SKCAT stays null until the panel picks the category of the worn skin */
-var SKCATS=[['Heroes',['gamer','hero','knight','dragon']],['Cute',['cdress','ggamer','cskirt','cstreet','cberry','csun','jbunny','kitty','bunny','puppy','frog']],['Animals',['capy','tiger','gecko','penguin','wolf','turtle','axolotl','drake','zap','fox','spook','shark','kraken']],['Ninja',['nteal','npink','nsun','nfly','ncsilver','ncgold','nchood','nccrop']],['Space',['astro','ufo']],['Pirates',['pskipper','pcaptain','pegleg','naval']],['Soccer',['soccer','stripe','hoops','keeper']],['Football',['fbhome','fbaway','fbfan']],['Basketball',['bbhome','bbaway','bbfan']],['Baseball',['bsfield','bsbat','bsfan']]];
+var SKCATS=[['Heroes',['gamer','hero','knight','dragon']],['Cute',['cdress','ggamer','cskirt','cstreet','cberry','csun','jbunny','kitty','bunny','puppy','frog']],['Animals',['capy','tiger','gecko','penguin','wolf','turtle','axolotl','drake','zap','fox','spook','shark','kraken']],['Ninja',['nteal','npink','nsun','nfly','ncsilver','ncgold','nchood','nccrop']],['Space',['astro','ufo']],['Pirates',['pskipper','pcaptain','pegleg','naval']],['Soccer',['soccer','stripe','hoops','keeper']],['Football',['fbhome','fbaway','fbfan']],['Basketball',['bbhome','bbaway','bbfan']],['Baseball',['bsfield','bsbat','bsfan']],['Style',['puffer','rbsweat','fezsuit','pyramid']]];
 var SKCAT=null;
 function skinCat(k){for(var i=0;i<SKCATS.length;i++){if(SKCATS[i][1].indexOf(k)>=0)return SKCATS[i][0];}return SKCATS[0][0];}
 var VCOL={Crimson:'#FF5A6E',Jade:'#3DDC97',Topaz:'#FFC83D',Sapphire:'#4DA3FF'};
@@ -6009,7 +6324,7 @@ function checkHatch(){
   });
   return got;
 }
-function petDefaultName(n){return n===13?'Symbiote baby':(n===14?'Parrot':(n===15?'UFO buddy':('Baby ×'+n)));}
+function petDefaultName(n){return n===13?'Symbiote baby':(n===14?'Parrot':(n===15?'UFO buddy':(n===16?'Piggy':('Baby ×'+n))));}
 function babyName(n){return (save.babyNames&&save.babyNames[n])||petDefaultName(n);}
 function petNameInput(n,id){return '<input id="'+id+'" class="ninput" data-pet="'+n+'" maxlength="16" autocomplete="off" placeholder="'+esc(petDefaultName(n))+'" value="'+esc((save.babyNames&&save.babyNames[n])||'')+'">';}
 /* saves as the student types; an empty name goes back to the default */
